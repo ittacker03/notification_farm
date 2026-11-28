@@ -6,21 +6,28 @@ class Player:
         self.width = width
         self.height = height
         self.rect = pygame.Rect(x, y, width, height)
+
         self.image = pygame.image.load(image)
         self.image = pygame.transform.scale(self.image, (width, height))
         self.image_path = image
         self.direction = direction
+
+        self.put_rect = pygame.Rect(x, y + height, width, height)
     def draw(self, surface):
         if self.direction == "up":
+            self.put_rect = pygame.Rect(self.rect.x, self.rect.y - self.height, self.width, self.height)
             self.image = pygame.image.load("./pictures/char_up.png")
         elif self.direction == "left":
+            self.put_rect = pygame.Rect(self.rect.x - self.width, self.rect.y, self.width, self.height)
             self.image = pygame.image.load("./pictures/char_left.png")
         elif self.direction == "right":
+            self.put_rect = pygame.Rect(self.rect.x + self.width, self.rect.y, self.width, self.height)
             self.image = pygame.image.load("./pictures/char_right.png")
         elif self.direction == "down":
+            self.put_rect = pygame.Rect(self.rect.x, self.rect.y + self.height, self.width, self.height)
             self.image = pygame.image.load("./pictures/char_down.png")
+
         self.image = pygame.transform.scale(self.image, (self.width, self.height))
-        
         surface.blit(self.image, self.rect)
 
 # Class Player을 상속,

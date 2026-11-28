@@ -28,7 +28,7 @@ clock = pygame.time.Clock()
 try:
     player__ = player.load_player("data/player_data.json")
 except (FileNotFoundError, json.JSONDecodeError):
-    player__ = player.User(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2, 48, 48, "pictures/char_down.png", noti_seed=0)
+    player__ = player.User(560, 570, 48, 48, "pictures/char_down.png", noti_seed=0)
 # 백그라운드 이미지 설정
 background_image = pygame.image.load("pictures/sky.jpg")
 # 백그라운드 이미지 크기 전체화면에 맞게 조정
@@ -53,7 +53,20 @@ item_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictu
 item_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", method=lambda: window_manager.add_window(storeitem_window)))
 
 # 블록 매니저 생성
-block_manager = blocks.load_blocks("data/block_data.json", window_manager, stnotice_window, storeitem_window)
+
+# "data/block_data.json" 파일이 비어있으면 block_manager를 새로 생성하고, 비어있지 않으면 파일에서 블록 데이터를 불러온다.
+try:
+    block_manager = blocks.load_blocks("data/block_data.json", window_manager, stnotice_window, storeitem_window)
+except (FileNotFoundError, json.JSONDecodeError):
+    block_manager = blocks.BlockManager()
+    for i in range(5):
+        for j in range(5):
+            if i == 2 and j == 2:
+                store_block = blocks.Method_Block((i + 10) * BLOCK_WIDTH, (j + 10) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", order=5 - j, layer=0, breakable=False)
+                store_block.method = lambda: window_manager.add_window(storeitem_window)
+                block_manager.add_block(store_block)
+                continue
+            block_manager.add_block(blocks.Block((i + 10) * BLOCK_WIDTH, (j + 10) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/grass_block.png", order=5 - j, layer=0, breakable=False))
 # 플레이어가 들고 있는 블록
 cur_block = None
 
@@ -80,8 +93,8 @@ while running:
                 if cur_block is None:
                     continue
                 # 플레이어 위치를 블록 크기의 격자에 맞춘다.
-                grid_x = round(player__.rect.x / BLOCK_WIDTH) * BLOCK_WIDTH
-                grid_y = round(player__.rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT
+                grid_x = round(player__.put_rect.x / BLOCK_WIDTH) * BLOCK_WIDTH
+                grid_y = round(player__.put_rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT
 
                 # 같은 열에 있는 가장 가까운 위/아래 블록을 찾는다.
                 grid_rect = pygame.Rect(grid_x, grid_y, BLOCK_WIDTH, BLOCK_HEIGHT)
@@ -191,10 +204,14 @@ while running:
             # block : r 누르면 플레이어 위치에 있는 블록 제거
             elif event.key == pygame.K_r:
                 for block in block_manager.list:
-                    grid_rect = pygame.Rect(round(player__.rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
+                    grid_rect = pygame.Rect(round(player__.put_rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.put_rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
                     if block.rect.colliderect(grid_rect):
-                        block_manager.remove_block(block)
-                        break
+                        if block.breakable:
+                            block_manager.remove_block(block)
+                            break
+                        else:
+                            print("This block cannot be removed.")
+                            break
             # user item window : i 누르면 사용자 아이템 창 화면에 출력
             elif event.key == pygame.K_i:
                 window_manager.add_window(useritem_window)
@@ -396,8 +413,8 @@ while running:
     block_manager.update_blocks()
     # 플레이어 이미지 그리기
     player__.draw(display)
-    # 플레이어의 위치를 블록 크기의 격자에 맞춘 사각형 그리기
-    grid_rect = pygame.Rect(round(player__.rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
+    # 플레이어의 put 위치를 블록 크기의 격자에 맞춘 사각형 그리기
+    grid_rect = pygame.Rect(round(player__.put_rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.put_rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
     pygame.draw.rect(display, (255, 0, 0), grid_rect, 2)
     # User의 noti_seed, coin 표시
     if isinstance(player__, player.User):

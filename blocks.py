@@ -3,7 +3,7 @@ import window
 import json
 
 class Block:
-    def __init__(self, x, y, width, height, image, order=0, layer=0):
+    def __init__(self, x, y, width, height, image, order=0, layer=0, breakable=True):
         self.rect = pygame.Rect(x, y, width, height)
     
         self.image = pygame.image.load(image)
@@ -14,6 +14,8 @@ class Block:
         self.layer = layer # 블록의 레이어를 나타내는 속성
 
         self.count = 1
+
+        self.breakable = breakable
     def draw(self, surface):
         surface.blit(self.image, self.rect)
     def copy(self):
@@ -29,8 +31,8 @@ class Block:
         return new_block
 
 class Method_Block(Block):
-    def __init__(self, x, y, width, height, image, order=0, layer=0, method=None, auto=False, delay=3000):
-        super().__init__(x, y, width, height, image, order, layer)
+    def __init__(self, x, y, width, height, image, order=0, layer=0, method=None, auto=False, delay=3000, breakable=True):
+        super().__init__(x, y, width, height, image, order, layer, breakable)
         self.method = method
 
         self.auto = auto
@@ -92,7 +94,8 @@ def save_blocks(filename, block_manager):
             "order": block.order,
             "layer": block.layer,
             "auto": block.auto,
-            "delay": block.delay
+            "delay": block.delay,
+            "breakable": block.breakable
             }
             data["method_blocks"].append(block_data)
         else:
@@ -105,6 +108,7 @@ def save_blocks(filename, block_manager):
             "image_path": block.image_path,
             "order": block.order,
             "layer": block.layer,
+            "breakable": block.breakable
             }
             data["blocks"].append(block_data)
 
@@ -125,7 +129,8 @@ def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
             block_data["height"],
             block_data["image_path"],
             block_data["order"],
-            block_data["layer"]
+            block_data["layer"],
+            breakable=block_data["breakable"]
         )
         block_manager.add_block(block)
 
@@ -140,7 +145,8 @@ def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
             method_block_data["layer"],
             method=None,
             auto=method_block_data["auto"],
-            delay=method_block_data["delay"]
+            delay=method_block_data["delay"],
+            breakable=method_block_data["breakable"]
         )
 
 
@@ -149,7 +155,7 @@ def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
         
         elif method_block_data["image_path"] == "pictures/store_block.png":
             block.method = lambda: window_manager.add_window(storeitem_window)
-            
+    
         elif method_block_data["image_path"] == "pictures/noti_seed_planted.png":
             block.method = lambda b=block: planted2growing(b, block_manager)
         elif method_block_data["image_path"] == "pictures/noti_seed_growing.png":
@@ -170,20 +176,20 @@ def replace_block(old_block, new_block, block_manager):
     block_manager.sort_blocks()
 
 def grown2grass(grown, block_manager):
-    grass = Block(grown.rect.x, grown.rect.y, grown.rect.width, grown.rect.height, "pictures/grass_block.png", grown.order, grown.layer)
+    grass = Block(grown.rect.x, grown.rect.y, grown.rect.width, grown.rect.height, "pictures/grass_block.png", grown.order, grown.layer, breakable=grown.breakable)
     replace_block(grown, grass, block_manager)
 
 def growing2grown(growing, block_manager):
-    grown = Method_Block(growing.rect.x, growing.rect.y, growing.rect.width, growing.rect.height, "pictures/noti_seed_grown.png", growing.order, growing.layer, method=None)
+    grown = Method_Block(growing.rect.x, growing.rect.y, growing.rect.width, growing.rect.height, "pictures/noti_seed_grown.png", growing.order, growing.layer, breakable=growing.breakable, method=None)
     grown.method = lambda old=grown: grown2grass(old, block_manager)
     replace_block(growing, grown, block_manager)
 
 def planted2growing(planted, block_manager):
-    growing = Method_Block(planted.rect.x, planted.rect.y, planted.rect.width, planted.rect.height, "pictures/noti_seed_growing.png", planted.order, planted.layer, method=None, auto=True, delay=3000)
+    growing = Method_Block(planted.rect.x, planted.rect.y, planted.rect.width, planted.rect.height, "pictures/noti_seed_growing.png", planted.order, planted.layer, breakable=planted.breakable, method=None, auto=True, delay=3000)
     growing.method = lambda old=growing: growing2grown(old, block_manager)
     replace_block(planted, growing, block_manager)
 
 def grass2planted(grass, block_manager):
-    planted = Method_Block(grass.rect.x, grass.rect.y, grass.rect.width, grass.rect.height, "pictures/noti_seed_planted.png", grass.order, grass.layer, method=None, auto=True, delay=3000)
+    planted = Method_Block(grass.rect.x, grass.rect.y, grass.rect.width, grass.rect.height, "pictures/noti_seed_planted.png", grass.order, grass.layer, breakable=grass.breakable, method=None, auto=True, delay=3000)
     planted.method = lambda old=planted: planted2growing(old, block_manager)
     replace_block(grass, planted, block_manager)
