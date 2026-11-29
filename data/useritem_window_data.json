@@ -1,4 +1,15 @@
 {
-    "items": [],
-    "items_nums": {}
+    "items": [
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/grass_block.png",
+            "order": 0,
+            "layer": 0
+        }
+    ],
+    "items_nums": {
+        "pictures/grass_block.png": 6
+    }
 }

@@ -1,9 +1,11 @@
 {
-    "type": "Player",
-    "x": 568,
-    "y": 572,
+    "type": "User",
+    "x": 628,
+    "y": 447,
     "width": 48,
     "height": 48,
     "image": "./pictures/char_down.png",
-    "direction": "down"
+    "direction": "down",
+    "noti_seed": 0,
+    "coin": 64
 }

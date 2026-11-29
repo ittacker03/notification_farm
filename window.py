@@ -242,6 +242,8 @@ class STnotice_Window(Window):
         self.elements.append(self.notice_rects)
         self.elements.append([self.page_left_button, self.page_right_button])
 
+        self.read_notices = []
+
         self.crawler = web_crawler.STnotice_Crawler()
         self.update_notices()
     def update_notices(self):
@@ -284,11 +286,25 @@ class STnotice_Window(Window):
                 pygame.draw.rect(surface, (200, 200, 200), text_rect)
                 surface.blit(text_surface, text_rect)
                 break
+        # read_notices에 있는 공지사항은 회색으로 표시
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            if notice['title'] in self.read_notices:
+                text_surface = self.font.render(notice['title'], True, (150, 150, 150))
+                surface.blit(text_surface, text_rect)
+
         # 페이지 이동 버튼 그리기
         pygame.draw.rect(surface, (200, 200, 200), self.page_left_button)
         pygame.draw.rect(surface, (200, 200, 200), self.page_right_button)
         pygame.draw.polygon(surface, (0, 0, 0), [(self.page_left_button.x + 20, self.page_left_button.y + 5), (self.page_left_button.x + 10, self.page_left_button.y + 15), (self.page_left_button.x + 20, self.page_left_button.y + 25)])
         pygame.draw.polygon(surface, (0, 0, 0), [(self.page_right_button.x + 10, self.page_right_button.y + 5), (self.page_right_button.x + 20, self.page_right_button.y + 15), (self.page_right_button.x + 10, self.page_right_button.y + 25)])
+
+        # 페이지 번호 표시
+        font = pygame.font.Font("./font/NanumGothic.ttf", 20)
+        page_text = f"page : {self.page}"
+        text_surface = font.render(page_text, True, (0, 0, 0))
+        text_rect = text_surface.get_rect()
+        text_rect.bottomright = (self.rect.x + self.rect.width - 10, self.rect.y + self.rect.height - 10)
+        surface.blit(text_surface, text_rect)
 
 class WindowManager:
     def __init__(self):
@@ -386,6 +402,22 @@ def load_useritem_windows(filename, x, y, width, height, window_manager, stnotic
             useritem_window.items_nums[key] = value
 
     return useritem_window
+
+def save_stnotice_window(filename, stnotice_window):
+    data = {
+        "page": stnotice_window.page,
+        "read_notices": stnotice_window.read_notices
+    }
+    with open(filename, "w") as f:
+        f.write(json.dumps(data, indent=4))
+
+def load_stnotice_window(filename, x, y, width, height):
+    with open(filename, "r") as f:
+        data = json.load(f)
+    stnotice_window = STnotice_Window(x, y, width, height)
+    stnotice_window.page = data["page"]
+    stnotice_window.read_notices = data["read_notices"]
+    return stnotice_window
 
 
 

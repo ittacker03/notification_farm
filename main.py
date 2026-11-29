@@ -36,13 +36,21 @@ background_image = pygame.transform.scale(background_image, (SCREEN_WIDTH, SCREE
 # 윈도우 매니저 생성
 window_manager = window.WindowManager()
 # 각 윈도우 생성
+try:
+    stnotice_window = window.load_stnotice_window("data/stnotice_window_data.json", 100, 100, NOTI_WINDOW_WIDTH, NOTI_WINDOW_HEIGHT)
+except (FileNotFoundError, json.JSONDecodeError):
+    stnotice_window = window.STnotice_Window(100, 100, NOTI_WINDOW_WIDTH, NOTI_WINDOW_HEIGHT)
+
 storeitem_window = window.Store_Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
-stnotice_window = window.STnotice_Window(100, 100, NOTI_WINDOW_WIDTH, NOTI_WINDOW_HEIGHT)
 storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/grass_block.png"), 1)
 storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/stone_block.png"), 1)
 storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/wood_block.png"), 1)
 storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/noti_block.png", method=lambda: window_manager.add_window(stnotice_window)), 0)
-useritem_window = window.load_useritem_windows("data/useritem_window_data.json", 100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT, window_manager, stnotice_window, storeitem_window)
+
+try:
+    useritem_window = window.load_useritem_windows("data/useritem_window_data.json", 100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT, window_manager, stnotice_window, storeitem_window)
+except (FileNotFoundError, json.JSONDecodeError):
+    useritem_window = window.User_Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
 
 ## TEST ##
 item_window = window.Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
@@ -53,8 +61,6 @@ item_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictu
 item_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", method=lambda: window_manager.add_window(storeitem_window)))
 
 # 블록 매니저 생성
-
-# "data/block_data.json" 파일이 비어있으면 block_manager를 새로 생성하고, 비어있지 않으면 파일에서 블록 데이터를 불러온다.
 try:
     block_manager = blocks.load_blocks("data/block_data.json", window_manager, stnotice_window, storeitem_window)
 except (FileNotFoundError, json.JSONDecodeError):
@@ -78,6 +84,7 @@ while running:
             player.save_player("data/player_data.json", player__)
             blocks.save_blocks("data/block_data.json", block_manager)
             window.save_useritem_windows("data/useritem_window_data.json", useritem_window)
+            window.save_stnotice_window("data/stnotice_window_data.json", stnotice_window)
             running = False
 
         elif event.type == pygame.VIDEORESIZE:
@@ -309,11 +316,12 @@ while running:
                     if w.rect.collidepoint(event.pos):
                         for notice, notice_rect in zip(w.notices, w.notice_rects):
                             if notice_rect.collidepoint(event.pos):
+                                if notice['title'] not in w.read_notices:
+                                    w.read_notices.append(notice['title'])
+                                    if isinstance(player__, player.User):
+                                        player__.add_noti_seed(5)
                                 webbrowser.open(notice['url'])
-                                if isinstance(player__, player.User):
-                                    player__.add_noti_seed(5)
                                 break
-                        break
                 # stnotice window : 페이지 변경 버튼 클릭 처리
                 for w in reversed(window_manager.windows):
                     if not isinstance(w, window.STnotice_Window):
