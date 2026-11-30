@@ -52,14 +52,6 @@ try:
 except (FileNotFoundError, json.JSONDecodeError):
     useritem_window = window.User_Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
 
-## TEST ##
-item_window = window.Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
-item_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/grass_block.png"))
-item_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/stone_block.png"))
-item_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/wood_block.png"))
-item_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/noti_block.png", method=lambda: window_manager.add_window(stnotice_window)))
-item_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", method=lambda: window_manager.add_window(storeitem_window)))
-
 # 블록 매니저 생성
 try:
     block_manager = blocks.load_blocks("data/block_data.json", window_manager, stnotice_window, storeitem_window)
@@ -68,7 +60,9 @@ except (FileNotFoundError, json.JSONDecodeError):
     for i in range(5):
         for j in range(5):
             if i == 2 and j == 2:
-                store_block = blocks.Method_Block((i + 10) * BLOCK_WIDTH, (j + 10) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", order=5 - j, layer=0, breakable=False)
+                store_block = blocks.Method_Block((i + 10) * BLOCK_WIDTH, (j + 10) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", order=5 - j, layer=1, breakable=False)
+                store_block.image_x = store_block.rect.x
+                store_block.image_y = store_block.rect.y - 16 * store_block.layer
                 store_block.method = lambda: window_manager.add_window(storeitem_window)
                 block_manager.add_block(store_block)
                 continue
@@ -100,8 +94,8 @@ while running:
                 if cur_block is None:
                     continue
                 # 플레이어 위치를 블록 크기의 격자에 맞춘다.
-                grid_x = round(player__.put_rect.x / BLOCK_WIDTH) * BLOCK_WIDTH
-                grid_y = round(player__.put_rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT
+                grid_x = (player__.put_rect.centerx // BLOCK_WIDTH) * BLOCK_WIDTH
+                grid_y = ((player__.put_rect.centery + player__.put_rect.height // 2) // BLOCK_HEIGHT) * BLOCK_HEIGHT
 
                 # 같은 열에 있는 가장 가까운 위/아래 블록을 찾는다.
                 grid_rect = pygame.Rect(grid_x, grid_y, BLOCK_WIDTH, BLOCK_HEIGHT)
@@ -186,6 +180,8 @@ while running:
                     new_block = cur_block.copy()
                     new_block.rect.x = new_blk_x
                     new_block.rect.y = new_blk_y
+                    new_block.image_x = new_blk_x
+                    new_block.image_y = new_blk_y
                     new_block.order = new_blk_order
 
                     block_manager.add_block(new_block)
@@ -194,6 +190,30 @@ while running:
                     block_state = useritem_window.remove_item(cur_block)
                     if block_state == "removed":
                         cur_block = None
+                    break
+                    
+                if any(block.rect.colliderect(block_rect) for block in block_manager.list):
+                    colliding_blocks = [block for block in block_manager.list if block.rect.colliderect(block_rect)]
+                    if colliding_blocks:
+                        top_block = max(colliding_blocks, key=lambda block: (block.layer, block.order))
+                        new_block = cur_block.copy()
+                        new_block.rect.x = top_block.rect.x
+                        new_block.rect.y = top_block.rect.y
+
+                        new_block.order = top_block.order
+                        new_block.layer = top_block.layer + 1
+
+                        new_block.image_x = top_block.rect.x
+                        new_block.image_y = top_block.rect.y - 16 * new_block.layer
+
+                        block_manager.add_block(new_block)
+                        block_manager.sort_blocks()
+
+                        block_state = useritem_window.remove_item(cur_block)
+                        if block_state == "removed":
+                            cur_block = None
+                        break
+                    
             # block : p 누르면 noti_seed 심음
             elif event.key == pygame.K_p:
                 for block in block_manager.list:
@@ -210,26 +230,29 @@ while running:
                             break
             # block : r 누르면 플레이어 위치에 있는 블록 제거
             elif event.key == pygame.K_r:
-                for block in block_manager.list:
-                    grid_rect = pygame.Rect(round(player__.put_rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.put_rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
-                    if block.rect.colliderect(grid_rect):
-                        if block.breakable:
-                            block_manager.remove_block(block)
-                            break
-                        else:
-                            print("This block cannot be removed.")
-                            break
+                grid_x = (player__.put_rect.centerx // BLOCK_WIDTH) * BLOCK_WIDTH
+                grid_y = ((player__.put_rect.centery + player__.put_rect.height // 2) // BLOCK_HEIGHT) * BLOCK_HEIGHT
+                grid_rect = pygame.Rect(grid_x, grid_y, BLOCK_WIDTH, BLOCK_HEIGHT)
+
+                if not any(block.rect.colliderect(grid_rect) for block in block_manager.list):
+                    break
+
+                top_block = max([b for b in block_manager.list if b.rect.colliderect(grid_rect)], key=lambda b: (b.layer, b.order))
+                if top_block.breakable:
+                    removed_block = top_block.copy()
+                    removed_block.layer = 0
+                    useritem_window.add_item(removed_block)
+                    block_manager.remove_block(top_block)
+                    break
+                else:
+                    print("This block cannot be removed.")
+                    break
             # user item window : i 누르면 사용자 아이템 창 화면에 출력
             elif event.key == pygame.K_i:
                 window_manager.add_window(useritem_window)
             # window : m 누르면 창 모두 화면 중앙에 위치
             elif event.key == pygame.K_m:
                 window_manager.center_windows(SCREEN_WIDTH, SCREEN_HEIGHT)
-
-            ## TEST ##
-            # widnow : b 누르면 아이템 창 화면에 출력
-            elif event.key == pygame.K_b:
-                window_manager.add_window(item_window)
             # block : o 누르면 플레이어 위치에 있는 블록의 정보 출력
             elif event.key == pygame.K_o:
                 for block in block_manager.list:
@@ -333,21 +356,6 @@ while running:
                         w.page_right()
                         break
 
-                ## TEST ##
-                # item window : 아이템 윈도우의 아이템 클릭 처리
-                for w in reversed(window_manager.windows):
-                    if isinstance(player__, player.User):
-                        continue
-                    if not isinstance(w, window.Item_Window):
-                        continue
-                    if w.rect.collidepoint(event.pos):
-                        for item in w.items:
-                            if item.rect.collidepoint(event.pos):
-                                # 객체를 복사하기
-                                cur_block = item.copy()
-                                break
-                        break
-
         elif event.type == pygame.MOUSEMOTION:
             # window : 좌클릭하고 드래그하면 윈도우 이동
             if event.buttons[0]:
@@ -370,10 +378,10 @@ while running:
 
             # 플레이어 발밑 전체 영역
             foot_rect = pygame.Rect(
-                next_rect.left + next_rect.width // 4,
-                next_rect.top + next_rect.height // 4,
-                next_rect.width // 2,
-                next_rect.height // 2,
+                next_rect.centerx,
+                next_rect.centery + next_rect.height // 2,
+                1,
+                1,
             )
 
             return any(
@@ -411,7 +419,6 @@ while running:
         if keys[pygame.K_d] and player__.rect.right < SCREEN_WIDTH:
             player__.direction = "right"
             player__.rect.x += PLAYER_SPEED
-    
 
     # display에 백그라운드 이미지 그리기
     display.blit(background_image, (0, 0))
@@ -422,7 +429,9 @@ while running:
     # 플레이어 이미지 그리기
     player__.draw(display)
     # 플레이어의 put 위치를 블록 크기의 격자에 맞춘 사각형 그리기
-    grid_rect = pygame.Rect(round(player__.put_rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.put_rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
+    grid_x = (player__.put_rect.centerx // BLOCK_WIDTH) * BLOCK_WIDTH
+    grid_y = ((player__.put_rect.centery + player__.put_rect.height // 2) // BLOCK_HEIGHT) * BLOCK_HEIGHT
+    grid_rect = pygame.Rect(grid_x, grid_y, BLOCK_WIDTH, BLOCK_HEIGHT)
     pygame.draw.rect(display, (255, 0, 0), grid_rect, 2)
     # User의 noti_seed, coin 표시
     if isinstance(player__, player.User):

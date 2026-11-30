@@ -4,12 +4,17 @@
             "type": "Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/grass_block.png",
-            "order": 0,
-            "layer": 0
+            "image_path": "pictures/grass_block.png"
+        },
+        {
+            "type": "Method_Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/noti_block.png"
         }
     ],
     "items_nums": {
-        "pictures/grass_block.png": 6
+        "pictures/grass_block.png": 3,
+        "pictures/noti_block.png": 2
     }
 }

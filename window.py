@@ -351,8 +351,6 @@ def save_useritem_windows(filename, useritem_window):
             "width": item.rect.width,
             "height": item.rect.height,
             "image_path": item.image_path,
-            "order": item.order,
-            "layer": item.layer
         }
         data["items"].append(item_data)
 
@@ -373,8 +371,6 @@ def load_useritem_windows(filename, x, y, width, height, window_manager, stnotic
                 item_data["width"],
                 item_data["height"],
                 item_data["image_path"],
-                item_data["order"],
-                item_data["layer"]
             ))
         elif item_data["type"] == "Method_Block":
             if item_data["image_path"] == "pictures/noti_block.png":
@@ -383,8 +379,6 @@ def load_useritem_windows(filename, x, y, width, height, window_manager, stnotic
                     item_data["width"],
                     item_data["height"],
                     item_data["image_path"],
-                    item_data["order"],
-                    item_data["layer"],
                     lambda: window_manager.add_window(stnotice_window)
                 ))
             elif item_data["image_path"] == "pictures/store_block.png":
@@ -393,8 +387,6 @@ def load_useritem_windows(filename, x, y, width, height, window_manager, stnotic
                     item_data["width"],
                     item_data["height"],
                     item_data["image_path"],
-                    item_data["order"],
-                    item_data["layer"],
                     lambda: window_manager.add_window(storeitem_window)
                 ))
 

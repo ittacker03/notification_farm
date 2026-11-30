@@ -16,8 +16,11 @@ class Block:
         self.count = 1
 
         self.breakable = breakable
+
+        self.image_x = self.rect.x
+        self.image_y = self.rect.y
     def draw(self, surface):
-        surface.blit(self.image, self.rect)
+        surface.blit(self.image, (self.image_x, self.image_y))
     def copy(self):
         new_block = Block(
             self.rect.x,
@@ -69,7 +72,8 @@ class BlockManager:
         if block in self.list:
             self.list.remove(block)
     def sort_blocks(self):
-        self.list.sort(key=lambda block: (block.layer, block.order), reverse=True)
+        # 레이어를 기준으로 오름차순 정렬, 같은 레이어 내에서는 order를 기준으로 내림차순 정렬
+        self.list.sort(key=lambda block: (block.layer, -block.order))
     def draw_blocks(self, surface):
         for block in self.list:
             block.draw(surface)
@@ -95,7 +99,9 @@ def save_blocks(filename, block_manager):
             "layer": block.layer,
             "auto": block.auto,
             "delay": block.delay,
-            "breakable": block.breakable
+            "breakable": block.breakable,
+            "image_x": block.image_x,
+            "image_y": block.image_y
             }
             data["method_blocks"].append(block_data)
         else:
@@ -108,7 +114,9 @@ def save_blocks(filename, block_manager):
             "image_path": block.image_path,
             "order": block.order,
             "layer": block.layer,
-            "breakable": block.breakable
+            "breakable": block.breakable,
+            "image_x": block.image_x,
+            "image_y": block.image_y
             }
             data["blocks"].append(block_data)
 
@@ -132,6 +140,8 @@ def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
             block_data["layer"],
             breakable=block_data["breakable"]
         )
+        block.image_x = block_data["image_x"]
+        block.image_y = block_data["image_y"]
         block_manager.add_block(block)
 
     for method_block_data in data["method_blocks"]:
@@ -148,6 +158,8 @@ def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
             delay=method_block_data["delay"],
             breakable=method_block_data["breakable"]
         )
+        block.image_x = method_block_data["image_x"]
+        block.image_y = method_block_data["image_y"]
 
 
         if method_block_data["image_path"] == "pictures/noti_block.png":
