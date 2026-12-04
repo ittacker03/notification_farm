@@ -1,10 +1,10 @@
 {
     "items": [
         {
-            "type": "Block",
+            "type": "Method_Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/stone_block.png"
+            "image_path": "pictures/store_block.png"
         },
         {
             "type": "Block",
@@ -16,7 +16,55 @@
             "type": "Block",
             "width": 48,
             "height": 48,
+            "image_path": "pictures/stone_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
             "image_path": "pictures/wood_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/wood_planks_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/sand_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/brick_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/concrete_blue_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/concrete_green_block.png"
+        },
+        {
+            "type": "Method_Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/csnotice_block.png"
+        },
+        {
+            "type": "Method_Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/dormitory_block.png"
         },
         {
             "type": "Method_Block",
@@ -26,9 +74,17 @@
         }
     ],
     "items_nums": {
-        "pictures/stone_block.png": 6,
-        "pictures/grass_block.png": 12,
-        "pictures/wood_block.png": 9,
-        "pictures/noti_block.png": 10
+        "pictures/store_block.png": 12,
+        "pictures/grass_block.png": 5,
+        "pictures/stone_block.png": 1,
+        "pictures/wood_block.png": 2,
+        "pictures/wood_planks_block.png": 1,
+        "pictures/sand_block.png": 1,
+        "pictures/brick_block.png": 1,
+        "pictures/concrete_blue_block.png": 1,
+        "pictures/concrete_green_block.png": 1,
+        "pictures/csnotice_block.png": 6,
+        "pictures/dormitory_block.png": 3,
+        "pictures/noti_block.png": 3
     }
 }

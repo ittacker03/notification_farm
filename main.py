@@ -12,6 +12,11 @@ DEF_WINDOW_WIDTH = 400
 DEF_WINDOW_HEIGHT = 350
 NOTI_WINDOW_WIDTH = 400
 NOTI_WINDOW_HEIGHT = 400
+DORMITORY_WINDOW_WIDTH = 400
+DORMITORY_WINDOW_HEIGHT = 250
+CS_NOTICE_WINDOW_WIDTH = 400
+CS_NOTICE_WINDOW_HEIGHT = 250
+HUD_ICON_HEIGHT = 18
 
 # pygame 초기화
 pygame.init()
@@ -33,6 +38,15 @@ except (FileNotFoundError, json.JSONDecodeError):
 background_image = pygame.image.load("pictures/sky.jpg")
 # 백그라운드 이미지 크기 전체화면에 맞게 조정
 background_image = pygame.transform.scale(background_image, (SCREEN_WIDTH, SCREEN_HEIGHT))
+def load_hud_icon(image_path):
+    image = pygame.image.load(image_path).convert_alpha()
+    image = image.subsurface(image.get_bounding_rect())
+    width = round(image.get_width() * HUD_ICON_HEIGHT / image.get_height())
+    return pygame.transform.smoothscale(image, (width, HUD_ICON_HEIGHT))
+
+noti_seed_icon = load_hud_icon("pictures/noti_seed_planted_seed_full.png")
+coin_icon = load_hud_icon("pictures/noti_seed_grown_coin.png")
+
 # 윈도우 매니저 생성
 window_manager = window.WindowManager()
 # 각 윈도우 생성
@@ -41,20 +55,43 @@ try:
 except (FileNotFoundError, json.JSONDecodeError):
     stnotice_window = window.STnotice_Window(100, 100, NOTI_WINDOW_WIDTH, NOTI_WINDOW_HEIGHT)
 
+try:
+    dormitory_window = window.load_dormitory_window("data/dormitory_window_data.json", 100, 100, DORMITORY_WINDOW_WIDTH, DORMITORY_WINDOW_HEIGHT)
+except (FileNotFoundError, json.JSONDecodeError):
+    dormitory_window = window.Dormitory_Window(100, 100, DORMITORY_WINDOW_WIDTH, DORMITORY_WINDOW_HEIGHT)
+
+try:
+    csnotice_window = window.load_csnotice_window("data/csnotice_window_data.json", 100, 100, CS_NOTICE_WINDOW_WIDTH, CS_NOTICE_WINDOW_HEIGHT)
+except (FileNotFoundError, json.JSONDecodeError):
+    csnotice_window = window.CSnotice_Window(100, 100, CS_NOTICE_WINDOW_WIDTH, CS_NOTICE_WINDOW_HEIGHT)
+
 storeitem_window = window.Store_Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
+storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/noti_block.png", method=lambda: window_manager.add_window(stnotice_window)), 0)
+storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/dormitory_block.png", method=lambda: window_manager.add_window(dormitory_window)), 0)
+storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/csnotice_block.png", method=lambda: window_manager.add_window(csnotice_window)), 0)
+storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/store_block.png", method=lambda: window_manager.add_window(storeitem_window)), 0)
 storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/grass_block.png"), 1)
 storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/stone_block.png"), 1)
 storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/wood_block.png"), 1)
-storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/noti_block.png", method=lambda: window_manager.add_window(stnotice_window)), 0)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/wood_planks_block.png"), 1)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/sand_block.png"), 1)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/brick_block.png"), 2)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/concrete_blue_block.png"), 2)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/concrete_green_block.png"), 2)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/concrete_red_block.png"), 2)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/concrete_yellow_block.png"), 2)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/mystic_amethyst_block.png"), 3)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/mystic_rune_block.png"), 3)
+storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/mystic_starlit_block.png"), 3)
 
 try:
-    useritem_window = window.load_useritem_window("data/useritem_window_data.json", 100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT, window_manager, stnotice_window, storeitem_window)
+    useritem_window = window.load_useritem_window("data/useritem_window_data.json", 100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT, window_manager, stnotice_window, dormitory_window, csnotice_window, storeitem_window)
 except (FileNotFoundError, json.JSONDecodeError):
     useritem_window = window.User_Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
 
 # 블록 매니저 생성
 try:
-    block_manager = blocks.load_blocks("data/block_data.json", window_manager, stnotice_window, storeitem_window)
+    block_manager = blocks.load_blocks("data/block_data.json", window_manager, stnotice_window, dormitory_window, csnotice_window, storeitem_window)
 except (FileNotFoundError, json.JSONDecodeError):
     block_manager = blocks.BlockManager()
     for i in range(5):
@@ -67,7 +104,8 @@ except (FileNotFoundError, json.JSONDecodeError):
                 block_manager.add_block(store_block)
                 continue
             block_manager.add_block(blocks.Block((i + 10) * BLOCK_WIDTH, (j + 10) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/grass_block.png", order=5 - j, layer=0, breakable=False))
-
+    player__.rect.x = 12 * BLOCK_WIDTH
+    player__.rect.y = 12 * BLOCK_HEIGHT
 # 플레이어가 들고 있는 블록
 cur_block = None
 
@@ -80,6 +118,8 @@ while running:
             blocks.save_blocks("data/block_data.json", block_manager)
             window.save_useritem_window("data/useritem_window_data.json", useritem_window)
             window.save_stnotice_window("data/stnotice_window_data.json", stnotice_window)
+            window.save_dormitory_window("data/dormitory_window_data.json", dormitory_window)
+            window.save_csnotice_window("data/csnotice_window_data.json", csnotice_window)
             running = False
 
         elif event.type == pygame.VIDEORESIZE:
@@ -323,7 +363,7 @@ while running:
                     if not isinstance(w, window.User_Item_Window):
                         continue
                     if w.rect.collidepoint(event.pos):
-                        for item in w.items:
+                        for item, _, _ in w.pages[w.cur_page - 1]:
                             if item.rect.collidepoint(event.pos):
                                 # 객체를 복사하기
                                 cur_block = item.copy()
@@ -335,14 +375,14 @@ while running:
                     if not isinstance(w, window.Store_Item_Window) or not isinstance(player__, player.User):
                         continue
                     if w.rect.collidepoint(event.pos):
-                        for item in w.items:
+                        for item, _, _ in w.pages[w.cur_page - 1]:
                             if item.rect.collidepoint(event.pos):
+                                print(f"Clicked on item: {item.image_path}, price: {w.get_price(item)}")
                                 if w.get_price(item) <= player__.get_coin():
                                     player__.subtract_coin(w.get_price(item))
                                     useritem_window.add_item(item.copy())
                                 break
                         break
-                
                 # stnotice window : 학사공지 클릭 처리
                 for w in reversed(window_manager.windows):
                     if not isinstance(w, window.STnotice_Window):
@@ -359,6 +399,44 @@ while running:
                 # stnotice window : 페이지 변경 버튼 클릭 처리
                 for w in reversed(window_manager.windows):
                     if not isinstance(w, window.STnotice_Window):
+                        break
+                    if w.page_left_button.collidepoint(event.pos):
+                        w.page_left()
+                        break
+                    if w.page_right_button.collidepoint(event.pos):
+                        w.page_right()
+                        break
+                # dormitory widnow : 생활관공지 클릭 처리
+                for w in reversed(window_manager.windows):
+                    if not isinstance(w, window.Dormitory_Window):
+                        break
+                    if w.rect.collidepoint(event.pos):
+                        for notice, notice_rect in zip(w.notices, w.notice_rects):
+                            if notice_rect.collidepoint(event.pos):
+                                webbrowser.open(notice['url'])
+                                break
+                # dormitory window : 페이지 변경 버튼 클릭 처리
+                for w in reversed(window_manager.windows):
+                    if not isinstance(w, window.Dormitory_Window):
+                        break
+                    if w.page_left_button.collidepoint(event.pos):
+                        w.page_left()
+                        break
+                    if w.page_right_button.collidepoint(event.pos):
+                        w.page_right()
+                        break
+                # csnotice window : 학사공지 클릭 처리
+                for w in reversed(window_manager.windows):
+                    if not isinstance(w, window.CSnotice_Window):
+                        break
+                    if w.rect.collidepoint(event.pos):
+                        for notice, notice_rect in zip(w.notices, w.notice_rects):
+                            if notice_rect.collidepoint(event.pos):
+                                webbrowser.open(notice['url'])
+                                break
+                # csnotice window : 페이지 변경 버튼 클릭 처리
+                for w in reversed(window_manager.windows):
+                    if not isinstance(w, window.CSnotice_Window):
                         break
                     if w.page_left_button.collidepoint(event.pos):
                         w.page_left()
@@ -477,12 +555,36 @@ while running:
         font = pygame.font.Font("font/NanumGothic.ttf", 20)
 
         noti_seed_text = f"Noti Seed: {player__.get_noti_seed()}"
-        text_surface = font.render(noti_seed_text, True, (0, 0, 0))
-        display.blit(text_surface, (10, 10))
+        noti_seed_surface = font.render(noti_seed_text, True, (0, 0, 0))
+        noti_seed_rect = noti_seed_surface.get_rect(topleft=(35, 10))
+        seed_icon_x = 10 + (20 - noti_seed_icon.get_width()) // 2
+        seed_icon_rect = noti_seed_icon.get_rect(
+            topleft=(seed_icon_x, noti_seed_rect.centery - noti_seed_icon.get_height() // 2)
+        )
 
         coin_text = f"Coin: {player__.get_coin()}"
-        text_surface = font.render(coin_text, True, (0, 0, 0))
-        display.blit(text_surface, (10, 30))
+        coin_surface = font.render(coin_text, True, (0, 0, 0))
+        coin_rect = coin_surface.get_rect(topleft=(35, 30))
+        coin_icon_x = 10 + (20 - coin_icon.get_width()) // 2
+        coin_icon_rect = coin_icon.get_rect(
+            topleft=(coin_icon_x, coin_rect.centery - coin_icon.get_height() // 2)
+        )
+
+        hud_rect = (
+            noti_seed_rect.union(coin_rect)
+            .union(seed_icon_rect)
+            .union(coin_icon_rect)
+            .inflate(12, 8)
+        )
+        hud_background = pygame.Surface(hud_rect.size, pygame.SRCALPHA)
+        hud_background.fill((255, 255, 255, 210))
+        display.blit(hud_background, hud_rect.topleft)
+        pygame.draw.rect(display, (90, 90, 90), hud_rect, 1)
+
+        display.blit(noti_seed_icon, seed_icon_rect)
+        display.blit(noti_seed_surface, noti_seed_rect)
+        display.blit(coin_icon, coin_icon_rect)
+        display.blit(coin_surface, coin_rect)
 
     # 윈도우 매니저에 있는 모든 윈도우 그리기
     window_manager.draw_windows(display)

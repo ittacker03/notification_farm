@@ -123,7 +123,7 @@ def save_blocks(filename, block_manager):
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=4)
 
-def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
+def load_blocks(filename, window_manager, stnotice_window, dormitory_window, csnotice_window, storeitem_window):
     with open(filename, "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -164,17 +164,19 @@ def load_blocks(filename, window_manager, stnotice_window, storeitem_window):
 
         if method_block_data["image_path"] == "pictures/noti_block.png":
             block.method =lambda: window_manager.add_window(stnotice_window)
-        
+        elif method_block_data["image_path"] == "pictures/dormitory_block.png":
+            block.method = lambda: window_manager.add_window(dormitory_window)
+        elif method_block_data["image_path"] == "pictures/csnotice_block.png":
+            block.method = lambda: window_manager.add_window(csnotice_window)
         elif method_block_data["image_path"] == "pictures/store_block.png":
             block.method = lambda: window_manager.add_window(storeitem_window)
-    
         elif method_block_data["image_path"] == "pictures/noti_seed_planted.png":
             block.method = lambda b=block: planted2growing(b, block_manager)
         elif method_block_data["image_path"] == "pictures/noti_seed_growing.png":
             block.method = lambda b=block: growing2grown(b, block_manager)
         elif method_block_data["image_path"] == "pictures/noti_seed_grown.png":
             block.method = lambda b=block: grown2grass(b, block_manager)
-        
+
         block_manager.add_block(block)
         block_manager.sort_blocks()
 

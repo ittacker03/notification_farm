@@ -38,6 +38,7 @@ class Item_Window(Window):
         super().__init__(x, y, width, height, title)
         self.items = []
         self.item_rects = []
+        self.item_extra_height = 0
         self.elements.append(self.item_rects)
 
         self.pages = []
@@ -83,7 +84,7 @@ class Item_Window(Window):
 
             cur_row.append((item, x))
             x += item_width + 10
-            row_height = max(row_height, item_height)
+            row_height = max(row_height, item_height + self.item_extra_height)
         if cur_row:
             rows.append((cur_row, row_height))
         # 페이지 분리
@@ -181,6 +182,7 @@ class User_Item_Window(Item_Window):
     def __init__(self, x, y, width, height, title = "사용자 아이템"):
         super().__init__(x, y, width, height, title)
         self.items_nums = {}
+        self.item_extra_height = 20
         self.selected_item = None
     # 아이템의 image_path를 받아서 해당 아이템이 이미 존재하면 개수만 증가, 없으면 새로 추가
     def add_item(self, item):
@@ -200,22 +202,28 @@ class User_Item_Window(Item_Window):
                 return "removed"
     def draw(self, surface):
         super().draw(surface)
-        for item in self.items:
+        font = pygame.font.Font("./font/NanumGothic.ttf", 14)
+        if not self.pages:
+            return
+        for item, _, _ in self.pages[self.cur_page - 1]:
             count = self.items_nums.get(item.image_path, 0)
-            if count > 1:
-                font = pygame.font.Font("./font/NanumGothic.ttf", 20)
-                text_surface = font.render(str(count), True, (0, 0, 0))
-                text_rect = text_surface.get_rect()
-                text_rect.bottomright = item.rect.bottomright
-                surface.blit(text_surface, text_rect)
+            text_surface = font.render(f"{count}개", True, (0, 0, 0))
+            text_rect = text_surface.get_rect(midtop=(item.rect.centerx, item.rect.y + item.image.get_height() + 2))
+            surface.blit(text_surface, text_rect)
             if item is self.selected_item:
                 item_rect = item.image.get_rect(topleft=item.rect.topleft)
                 pygame.draw.rect(surface, (0, 120, 255), item_rect, 3)
 
 class Store_Item_Window(Item_Window):
-    def __init__(self, x, y, width, height, title = "상점 아이템"):
+    def __init__(self, x, y, width, height, title = "상점"):
         super().__init__(x, y, width, height, title)
         self.items_prices = {}
+        self.item_extra_height = 20
+        coin_icon = pygame.image.load("pictures/noti_seed_grown_coin.png").convert_alpha()
+        coin_icon = coin_icon.subsurface(coin_icon.get_bounding_rect())
+        icon_height = 14
+        icon_width = round(coin_icon.get_width() * icon_height / coin_icon.get_height())
+        self.coin_icon = pygame.transform.smoothscale(coin_icon, (icon_width, icon_height))
     # 아이템의 image_path를 받아서 해당 아이템이 이미 존재하면 개수만 증가, 없으면 새로 추가
     def add_item(self, item, price):
         if item.image_path not in self.items_prices:
@@ -225,17 +233,25 @@ class Store_Item_Window(Item_Window):
         return self.items_prices.get(item.image_path, 0)
     def draw(self, surface):
         super().draw(surface)
-        for item in self.items:
+        font = pygame.font.Font("./font/NanumGothic.ttf", 14)
+        if not self.pages:
+            return
+        for item, _, _ in self.pages[self.cur_page - 1]:
             price = self.items_prices.get(item.image_path, 0)
-            font = pygame.font.Font("./font/NanumGothic.ttf", 20)
             text_surface = font.render(str(price), True, (0, 0, 0))
-            text_rect = text_surface.get_rect()
-            text_rect.bottomright = item.rect.bottomright
+            row_height = max(self.coin_icon.get_height(), text_surface.get_height())
+            total_width = self.coin_icon.get_width() + 4 + text_surface.get_width()
+            left = item.rect.centerx - total_width // 2
+            top = item.rect.y + item.image.get_height() + 2
+            icon_y = top + (row_height - self.coin_icon.get_height()) // 2
+            text_y = top + (row_height - text_surface.get_height()) // 2
+            surface.blit(self.coin_icon, (left, icon_y))
+            text_rect = text_surface.get_rect(topleft=(left + self.coin_icon.get_width() + 4, text_y))
             surface.blit(text_surface, text_rect)
 
 class STnotice_Window(Window):
     def __init__(self, x, y, width, height):
-        super().__init__(x, y, width, height, title="학사공지")
+        super().__init__(x, y, width, height, title="학사 공지")
         self.page = 1
 
         self.font_size = 14
@@ -312,6 +328,164 @@ class STnotice_Window(Window):
         text_rect.bottomright = (self.rect.x + self.rect.width - 10, self.rect.y + self.rect.height - 10)
         surface.blit(text_surface, text_rect)
 
+class Dormitory_Window(Window):
+    def __init__(self, x, y, width, height):
+        super().__init__(x, y, width, height, title="생활관 공지")
+        self.page = 1
+
+        self.font_size = 14
+        self.font = pygame.font.Font("./font/NanumGothic.ttf", self.font_size)
+
+        self.notices = []
+        self.notice_rects = []
+        self.page_left_button = pygame.Rect(self.rect.x + 10, self.rect.y + self.rect.height - 40, 30, 30)
+        self.page_right_button = pygame.Rect(self.page_left_button.x + self.page_left_button.width + 10, self.rect.y + self.rect.height - 40, 30, 30)
+        self.elements.append(self.notice_rects)
+        self.elements.append([self.page_left_button, self.page_right_button])
+
+        self.read_notices = []
+
+        self.crawler = web_crawler.Dormitory_Crawler()
+        self.update_notices()
+    def update_notices(self):
+        rightest_x = 0
+
+        self.notices.clear()
+        self.notice_rects.clear()
+        for notice in self.crawler.get_notices():
+            text_surface = self.font.render(notice['title'], True, (0, 0, 0))
+            text_rect = text_surface.get_rect()
+            text_rect.topleft = (self.rect.x + 10, self.rect.y + 50 + len(self.notices) * (self.font_size + 1))
+            self.notices.append(notice)
+            self.notice_rects.append(text_rect)
+            rightest_x = max(rightest_x, text_rect.right + 10)
+
+        self.rect.width = rightest_x - self.rect.x
+        self.quit.x = self.rect.right - 30
+
+    def set_page(self, page):
+        self.crawler.set_page(page)
+        self.update_notices()
+
+    def page_right(self):
+        self.page += 1
+        self.set_page(self.page)
+
+    def page_left(self):
+        if self.page > 1:
+            self.page -= 1
+            self.set_page(self.page)
+
+    def draw(self, surface):
+        super().draw(surface)
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            text_surface = self.font.render(notice['title'], True, (0, 0, 0))
+            surface.blit(text_surface, text_rect)
+
+        mouse_pos = pygame.mouse.get_pos()
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            if text_rect.collidepoint(mouse_pos):
+                text_surface = self.font.render(notice['title'], True, (0, 0, 0))
+                pygame.draw.rect(surface, (200, 200, 200), text_rect)
+                surface.blit(text_surface, text_rect)
+                break
+
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            if notice['title'] in self.read_notices:
+                text_surface = self.font.render(notice['title'], True, (150, 150, 150))
+                surface.blit(text_surface, text_rect)
+
+        pygame.draw.rect(surface, (200, 200, 200), self.page_left_button)
+        pygame.draw.rect(surface, (200, 200, 200), self.page_right_button)
+        pygame.draw.polygon(surface, (0, 0, 0), [(self.page_left_button.x + 20, self.page_left_button.y + 5), (self.page_left_button.x + 10, self.page_left_button.y + 15), (self.page_left_button.x + 20, self.page_left_button.y + 25)])
+        pygame.draw.polygon(surface, (0, 0, 0), [(self.page_right_button.x + 10, self.page_right_button.y + 5), (self.page_right_button.x + 20, self.page_right_button.y + 15), (self.page_right_button.x + 10, self.page_right_button.y + 25)])
+
+        font = pygame.font.Font("./font/NanumGothic.ttf", 20)
+        page_text = f"page : {self.page}"
+        text_surface = font.render(page_text, True, (0, 0, 0))
+        text_rect = text_surface.get_rect()
+        text_rect.bottomright = (self.rect.x + self.rect.width - 10, self.rect.y + self.rect.height - 10)
+        surface.blit(text_surface, text_rect)
+
+class CSnotice_Window(Window):
+    def __init__(self, x, y, width, height):
+        super().__init__(x, y, width, height, title="컴퓨터공학과 공지")
+        self.page = 1
+
+        self.font_size = 14
+        self.font = pygame.font.Font("./font/NanumGothic.ttf", self.font_size)
+
+        self.notices = []
+        self.notice_rects = []
+        self.page_left_button = pygame.Rect(self.rect.x + 10, self.rect.y + self.rect.height - 40, 30, 30)
+        self.page_right_button = pygame.Rect(self.page_left_button.x + self.page_left_button.width + 10, self.rect.y + self.rect.height - 40, 30, 30)
+        self.elements.append(self.notice_rects)
+        self.elements.append([self.page_left_button, self.page_right_button])
+
+        self.read_notices = []
+
+        self.crawler = web_crawler.CSnotice_Crawler()
+        self.update_notices()
+    def update_notices(self):
+        rightest_x = 0
+
+        self.notices.clear()
+        self.notice_rects.clear()
+        for notice in self.crawler.get_notices():
+            text_surface = self.font.render(notice['title'], True, (0, 0, 0))
+            text_rect = text_surface.get_rect()
+            text_rect.topleft = (self.rect.x + 10, self.rect.y + 50 + len(self.notices) * (self.font_size + 1))
+            self.notices.append(notice)
+            self.notice_rects.append(text_rect)
+            rightest_x = max(rightest_x, text_rect.right + 10)
+
+        self.rect.width = rightest_x - self.rect.x
+        self.quit.x = self.rect.right - 30
+
+    def set_page(self, page):
+        self.crawler.set_page(page)
+        self.update_notices()
+
+    def page_right(self):
+        self.page += 1
+        self.set_page(self.page)
+
+    def page_left(self):
+        if self.page > 1:
+            self.page -= 1
+            self.set_page(self.page)
+
+    def draw(self, surface):
+        super().draw(surface)
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            text_surface = self.font.render(notice['title'], True, (0, 0, 0))
+            surface.blit(text_surface, text_rect)
+
+        mouse_pos = pygame.mouse.get_pos()
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            if text_rect.collidepoint(mouse_pos):
+                text_surface = self.font.render(notice['title'], True, (0, 0, 0))
+                pygame.draw.rect(surface, (200, 200, 200), text_rect)
+                surface.blit(text_surface, text_rect)
+                break
+
+        for notice, text_rect in zip(self.notices, self.notice_rects):
+            if notice['title'] in self.read_notices:
+                text_surface = self.font.render(notice['title'], True, (150, 150, 150))
+                surface.blit(text_surface, text_rect)
+
+        pygame.draw.rect(surface, (200, 200, 200), self.page_left_button)
+        pygame.draw.rect(surface, (200, 200, 200), self.page_right_button)
+        pygame.draw.polygon(surface, (0, 0, 0), [(self.page_left_button.x + 20, self.page_left_button.y + 5), (self.page_left_button.x + 10, self.page_left_button.y + 15), (self.page_left_button.x + 20, self.page_left_button.y + 25)])
+        pygame.draw.polygon(surface, (0, 0, 0), [(self.page_right_button.x + 10, self.page_right_button.y + 5), (self.page_right_button.x + 20, self.page_right_button.y + 15), (self.page_right_button.x + 10, self.page_right_button.y + 25)])
+
+        font = pygame.font.Font("./font/NanumGothic.ttf", 20)
+        page_text = f"page : {self.page}"
+        text_surface = font.render(page_text, True, (0, 0, 0))
+        text_rect = text_surface.get_rect()
+        text_rect.bottomright = (self.rect.x + self.rect.width - 10, self.rect.y + self.rect.height - 10)
+        surface.blit(text_surface, text_rect)
+
 class WindowManager:
     def __init__(self):
         self.windows = []
@@ -364,7 +538,8 @@ def save_useritem_window(filename, useritem_window):
         f.write(json.dumps(data, indent=4))
 
 
-def load_useritem_window(filename, x, y, width, height, window_manager, stnotice_window, storeitem_window):
+
+def load_useritem_window(filename, x, y, width, height, window_manager, stnotice_window, dormitory_window, csnotice_window, storeitem_window):
     with open(filename, "r") as f:
         data = json.load(f)
 
@@ -386,6 +561,22 @@ def load_useritem_window(filename, x, y, width, height, window_manager, stnotice
                     item_data["height"],
                     item_data["image_path"],
                     method=lambda: window_manager.add_window(stnotice_window)
+                ))
+            elif item_data["image_path"] == "pictures/dormitory_block.png":
+                useritem_window.add_item(blocks.Method_Block(
+                    0, 0,
+                    item_data["width"],
+                    item_data["height"],
+                    item_data["image_path"],
+                    method=lambda: window_manager.add_window(dormitory_window)
+                ))
+            elif item_data["image_path"] == "pictures/csnotice_block.png":
+                useritem_window.add_item(blocks.Method_Block(
+                    0, 0,
+                    item_data["width"],
+                    item_data["height"],
+                    item_data["image_path"],
+                    method=lambda: window_manager.add_window(csnotice_window)
                 ))
             elif item_data["image_path"] == "pictures/store_block.png":
                 useritem_window.add_item(blocks.Method_Block(
@@ -417,7 +608,34 @@ def load_stnotice_window(filename, x, y, width, height):
     stnotice_window.read_notices = data["read_notices"]
     return stnotice_window
 
+def save_dormitory_window(filename, dormitory_window):
+    data = {
+        "page": dormitory_window.page,
+        "read_notices": dormitory_window.read_notices
+    }
+    with open(filename, "w") as f:
+        f.write(json.dumps(data, indent=4))
 
+def load_dormitory_window(filename, x, y, width, height):
+    with open(filename, "r") as f:
+        data = json.load(f)
+    dormitory_window = Dormitory_Window(x, y, width, height)
+    dormitory_window.page = data["page"]
+    dormitory_window.read_notices = data["read_notices"]
+    return dormitory_window
 
+def save_csnotice_window(filename, csnotice_window):
+    data = {
+        "page": csnotice_window.page,
+        "read_notices": csnotice_window.read_notices
+    }
+    with open(filename, "w") as f:
+        f.write(json.dumps(data, indent=4))
 
-
+def load_csnotice_window(filename, x, y, width, height):
+    with open(filename, "r") as f:
+        data = json.load(f)
+    csnotice_window = CSnotice_Window(x, y, width, height)  
+    csnotice_window.page = data["page"]
+    csnotice_window.read_notices = data["read_notices"]
+    return csnotice_window

@@ -1,11 +1,11 @@
 {
     "type": "User",
-    "x": 603,
-    "y": 480,
+    "x": 621,
+    "y": 531,
     "width": 48,
     "height": 48,
     "image": "./pictures/char_down.png",
     "direction": "right",
     "noti_seed": 0,
-    "coin": 178
+    "coin": 2736
 }
