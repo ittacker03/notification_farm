@@ -13,19 +13,33 @@ class Player:
         self.direction = direction
 
         self.put_rect = pygame.Rect(x, y + height, width, height)
+
+        self.behind = False
     def draw(self, surface):
         if self.direction == "up":
             self.put_rect = pygame.Rect(self.rect.x, self.rect.y - self.height, self.width, self.height)
-            self.image = pygame.image.load("./pictures/char_up.png")
+            if self.behind:
+                self.image = pygame.image.load("./pictures/char_up_behind.png")
+            else:
+                self.image = pygame.image.load("./pictures/char_up.png")
         elif self.direction == "left":
             self.put_rect = pygame.Rect(self.rect.x - self.width, self.rect.y, self.width, self.height)
-            self.image = pygame.image.load("./pictures/char_left.png")
+            if self.behind:
+                self.image = pygame.image.load("./pictures/char_left_behind.png")
+            else:  
+                self.image = pygame.image.load("./pictures/char_left.png")
         elif self.direction == "right":
             self.put_rect = pygame.Rect(self.rect.x + self.width, self.rect.y, self.width, self.height)
-            self.image = pygame.image.load("./pictures/char_right.png")
+            if self.behind:
+                self.image = pygame.image.load("./pictures/char_right_behind.png")
+            else:
+                self.image = pygame.image.load("./pictures/char_right.png")
         elif self.direction == "down":
             self.put_rect = pygame.Rect(self.rect.x, self.rect.y + self.height, self.width, self.height)
-            self.image = pygame.image.load("./pictures/char_down.png")
+            if self.behind:
+                self.image = pygame.image.load("./pictures/char_down_behind.png")
+            else:
+                self.image = pygame.image.load("./pictures/char_down.png")
 
         self.image = pygame.transform.scale(self.image, (self.width, self.height))
         surface.blit(self.image, self.rect)

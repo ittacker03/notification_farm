@@ -181,6 +181,7 @@ class User_Item_Window(Item_Window):
     def __init__(self, x, y, width, height, title = "사용자 아이템"):
         super().__init__(x, y, width, height, title)
         self.items_nums = {}
+        self.selected_item = None
     # 아이템의 image_path를 받아서 해당 아이템이 이미 존재하면 개수만 증가, 없으면 새로 추가
     def add_item(self, item):
         if item.image_path in self.items_nums:
@@ -193,6 +194,8 @@ class User_Item_Window(Item_Window):
             self.items_nums[item.image_path] -= 1
             if self.items_nums[item.image_path] <= 0:
                 del self.items_nums[item.image_path]
+                if self.selected_item is not None and self.selected_item.image_path == item.image_path:
+                    self.selected_item = None
                 super().remove_item(item)
                 return "removed"
     def draw(self, surface):
@@ -205,6 +208,9 @@ class User_Item_Window(Item_Window):
                 text_rect = text_surface.get_rect()
                 text_rect.bottomright = item.rect.bottomright
                 surface.blit(text_surface, text_rect)
+            if item is self.selected_item:
+                item_rect = item.image.get_rect(topleft=item.rect.topleft)
+                pygame.draw.rect(surface, (0, 120, 255), item_rect, 3)
 
 class Store_Item_Window(Item_Window):
     def __init__(self, x, y, width, height, title = "상점 아이템"):
@@ -339,7 +345,7 @@ class WindowManager:
             extra_x += 5
             extra_y -= 5
 
-def save_useritem_windows(filename, useritem_window):
+def save_useritem_window(filename, useritem_window):
     data = {
         "items": [],
         "items_nums": useritem_window.items_nums
@@ -358,7 +364,7 @@ def save_useritem_windows(filename, useritem_window):
         f.write(json.dumps(data, indent=4))
 
 
-def load_useritem_windows(filename, x, y, width, height, window_manager, stnotice_window, storeitem_window):
+def load_useritem_window(filename, x, y, width, height, window_manager, stnotice_window, storeitem_window):
     with open(filename, "r") as f:
         data = json.load(f)
 
@@ -379,7 +385,7 @@ def load_useritem_windows(filename, x, y, width, height, window_manager, stnotic
                     item_data["width"],
                     item_data["height"],
                     item_data["image_path"],
-                    lambda: window_manager.add_window(stnotice_window)
+                    method=lambda: window_manager.add_window(stnotice_window)
                 ))
             elif item_data["image_path"] == "pictures/store_block.png":
                 useritem_window.add_item(blocks.Method_Block(
@@ -387,7 +393,7 @@ def load_useritem_windows(filename, x, y, width, height, window_manager, stnotic
                     item_data["width"],
                     item_data["height"],
                     item_data["image_path"],
-                    lambda: window_manager.add_window(storeitem_window)
+                    method=lambda: window_manager.add_window(storeitem_window)
                 ))
 
     for key, value in data["items_nums"].items():

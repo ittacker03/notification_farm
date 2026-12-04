@@ -2,29 +2,16 @@
     "blocks": [
         {
             "type": "Block",
-            "x": 528,
+            "x": 480,
             "y": 432,
             "width": 48,
             "height": 48,
-            "image_path": "pictures/grass_block.png",
+            "image_path": "pictures/wood_block.png",
             "order": 6,
             "layer": 0,
             "breakable": true,
-            "image_x": 528,
+            "image_x": 480,
             "image_y": 432
-        },
-        {
-            "type": "Block",
-            "x": 528,
-            "y": 480,
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/grass_block.png",
-            "order": 5,
-            "layer": 0,
-            "breakable": false,
-            "image_x": 528,
-            "image_y": 480
         },
         {
             "type": "Block",
@@ -37,6 +24,19 @@
             "layer": 0,
             "breakable": false,
             "image_x": 480,
+            "image_y": 480
+        },
+        {
+            "type": "Block",
+            "x": 528,
+            "y": 480,
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/grass_block.png",
+            "order": 5,
+            "layer": 0,
+            "breakable": false,
+            "image_x": 528,
             "image_y": 480
         },
         {
@@ -335,12 +335,12 @@
             "height": 48,
             "image_path": "pictures/noti_block.png",
             "order": 6,
-            "layer": 0,
+            "layer": 1,
             "auto": false,
             "delay": 3000,
             "breakable": true,
             "image_x": 480,
-            "image_y": 432
+            "image_y": 416
         },
         {
             "type": "Method_Block",

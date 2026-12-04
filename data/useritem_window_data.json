@@ -4,7 +4,19 @@
             "type": "Block",
             "width": 48,
             "height": 48,
+            "image_path": "pictures/stone_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
             "image_path": "pictures/grass_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/wood_block.png"
         },
         {
             "type": "Method_Block",
@@ -14,7 +26,9 @@
         }
     ],
     "items_nums": {
-        "pictures/grass_block.png": 3,
-        "pictures/noti_block.png": 2
+        "pictures/stone_block.png": 6,
+        "pictures/grass_block.png": 12,
+        "pictures/wood_block.png": 9,
+        "pictures/noti_block.png": 10
     }
 }

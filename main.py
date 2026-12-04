@@ -48,7 +48,7 @@ storeitem_window.add_item(blocks.Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "picture
 storeitem_window.add_item(blocks.Method_Block(0, 0, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/noti_block.png", method=lambda: window_manager.add_window(stnotice_window)), 0)
 
 try:
-    useritem_window = window.load_useritem_windows("data/useritem_window_data.json", 100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT, window_manager, stnotice_window, storeitem_window)
+    useritem_window = window.load_useritem_window("data/useritem_window_data.json", 100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT, window_manager, stnotice_window, storeitem_window)
 except (FileNotFoundError, json.JSONDecodeError):
     useritem_window = window.User_Item_Window(100, 100, DEF_WINDOW_WIDTH, DEF_WINDOW_HEIGHT)
 
@@ -67,6 +67,7 @@ except (FileNotFoundError, json.JSONDecodeError):
                 block_manager.add_block(store_block)
                 continue
             block_manager.add_block(blocks.Block((i + 10) * BLOCK_WIDTH, (j + 10) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT, "pictures/grass_block.png", order=5 - j, layer=0, breakable=False))
+
 # 플레이어가 들고 있는 블록
 cur_block = None
 
@@ -77,7 +78,7 @@ while running:
         if event.type == pygame.QUIT:
             player.save_player("data/player_data.json", player__)
             blocks.save_blocks("data/block_data.json", block_manager)
-            window.save_useritem_windows("data/useritem_window_data.json", useritem_window)
+            window.save_useritem_window("data/useritem_window_data.json", useritem_window)
             window.save_stnotice_window("data/stnotice_window_data.json", stnotice_window)
             running = False
 
@@ -176,6 +177,12 @@ while running:
                 
                 # 같은 격자 칸에 블록이 있을 때는 새 블록을 만들지 않는다. and 플레이어 격자 칸과 새 블록 격자가 겹칠 때만 새 블록을 만든다.
                 block_rect = pygame.Rect(new_blk_x, new_blk_y, BLOCK_WIDTH, BLOCK_HEIGHT)
+                if isinstance(cur_block, blocks.Method_Block) and not any(
+                    block.rect == block_rect and block.layer == 0
+                    for block in block_manager.list
+                ):
+                    break
+
                 if not any(block.rect == block_rect for block in block_manager.list) and grid_rect.colliderect(block_rect):
                     new_block = cur_block.copy()
                     new_block.rect.x = new_blk_x
@@ -196,6 +203,9 @@ while running:
                     colliding_blocks = [block for block in block_manager.list if block.rect.colliderect(block_rect)]
                     if colliding_blocks:
                         top_block = max(colliding_blocks, key=lambda block: (block.layer, block.order))
+                        if isinstance(cur_block, blocks.Method_Block) and top_block.layer != 0:
+                            break
+
                         new_block = cur_block.copy()
                         new_block.rect.x = top_block.rect.x
                         new_block.rect.y = top_block.rect.y
@@ -268,7 +278,7 @@ while running:
             if event.button == 1:
                 event_happend = False
                 # method block : 클릭 이벤트 처리
-                for block in block_manager.list:
+                for block in reversed(block_manager.list):
                     # 클릭한 블록이 윈도우 위에 있는지 확인
                     is_window_above = False
                     for w in window_manager.windows:
@@ -317,6 +327,7 @@ while running:
                             if item.rect.collidepoint(event.pos):
                                 # 객체를 복사하기
                                 cur_block = item.copy()
+                                useritem_window.selected_item = item
                                 break
                         break
                 # store item window : 클릭한 윈도우 안의 아이템 클릭 처리
@@ -367,6 +378,26 @@ while running:
                                 sub_element.y += event.rel[1]
                         break
     # 플레이어 이동 키보드 입력 처리
+    # 플레이어의 발밑이 아래에 layer이 0보다 큰 블럭이 있으면 behind를 True로 설정, 아니면 False로 설정
+    def check_player_behind(player, block_manager):
+        player_rect = player.rect
+        below_point = pygame.Rect(
+            player_rect.centerx,
+            player_rect.centery + player_rect.height // 2 + BLOCK_HEIGHT // 2,
+            1,
+            1,
+        )
+
+        for block in reversed(block_manager.list):
+            if block.rect.colliderect(below_point):
+                if block.layer >= 1:
+                    player.behind = True
+                    return
+                else:
+                    break
+        player.behind = False
+    check_player_behind(player__, block_manager)
+
     if isinstance(player__, player.User):
         keys = pygame.key.get_pressed()
 
@@ -376,7 +407,7 @@ while running:
             next_rect.x += dx
             next_rect.y += dy
 
-            # 플레이어 발밑 전체 영역
+            # 플레이어 발밑
             foot_rect = pygame.Rect(
                 next_rect.centerx,
                 next_rect.centery + next_rect.height // 2,
@@ -384,10 +415,18 @@ while running:
                 1,
             )
 
-            return any(
-                foot_rect.colliderect(block.rect)
-                for block in block_manager.list
-            )
+            # 가장 위에 있는 블록 찾기
+            walkable = None
+            for block in reversed(block_manager.list):
+                if block.rect.colliderect(foot_rect):
+                    if block.layer == 0:
+                        walkable = True
+                        break
+                    else:
+                        walkable = False
+                        break
+
+            return walkable
 
         if keys[pygame.K_w] and player__.rect.top > 0 and can_move(0, -PLAYER_SPEED):
             player__.direction = "up"
