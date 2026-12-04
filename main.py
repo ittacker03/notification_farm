@@ -295,7 +295,6 @@ while running:
                     block_manager.remove_block(top_block)
                     break
                 else:
-                    print("This block cannot be removed.")
                     break
             # user item window : i 누르면 사용자 아이템 창 화면에 출력
             elif event.key == pygame.K_i:
@@ -303,16 +302,6 @@ while running:
             # window : m 누르면 창 모두 화면 중앙에 위치
             elif event.key == pygame.K_m:
                 window_manager.center_windows(SCREEN_WIDTH, SCREEN_HEIGHT)
-            # block : o 누르면 플레이어 위치에 있는 블록의 정보 출력
-            elif event.key == pygame.K_o:
-                for block in block_manager.list:
-                    grid_rect = pygame.Rect(round(player__.rect.x / BLOCK_WIDTH) * BLOCK_WIDTH, round(player__.rect.y / BLOCK_HEIGHT) * BLOCK_HEIGHT, BLOCK_WIDTH, BLOCK_HEIGHT)
-                    if block.rect.colliderect(grid_rect):
-                        if isinstance(block, blocks.Method_Block):
-                            print(f"Method Block Info: x={block.rect.x}, y={block.rect.y}, width={block.rect.width}, height={block.rect.height}, image_path={block.image_path}, order={block.order}, layer={block.layer}, method={block.method.__name__}, auto={block.auto}, delay={block.delay}, created_time={block.created_at}")
-                        else:
-                            print(f"Block Info: x={block.rect.x}, y={block.rect.y}, width={block.rect.width}, height={block.rect.height}, image_path={block.image_path}, order={block.order}, layer={block.layer}")
-                            break
 
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
@@ -363,6 +352,8 @@ while running:
                     if not isinstance(w, window.User_Item_Window):
                         continue
                     if w.rect.collidepoint(event.pos):
+                        if len(w.pages) == 0:
+                            break
                         for item, _, _ in w.pages[w.cur_page - 1]:
                             if item.rect.collidepoint(event.pos):
                                 # 객체를 복사하기
@@ -375,6 +366,8 @@ while running:
                     if not isinstance(w, window.Store_Item_Window) or not isinstance(player__, player.User):
                         continue
                     if w.rect.collidepoint(event.pos):
+                        if len(w.pages) == 0:
+                            break
                         for item, _, _ in w.pages[w.cur_page - 1]:
                             if item.rect.collidepoint(event.pos):
                                 print(f"Clicked on item: {item.image_path}, price: {w.get_price(item)}")
@@ -413,6 +406,10 @@ while running:
                     if w.rect.collidepoint(event.pos):
                         for notice, notice_rect in zip(w.notices, w.notice_rects):
                             if notice_rect.collidepoint(event.pos):
+                                if notice['title'] not in w.read_notices:
+                                    w.read_notices.append(notice['title'])
+                                    if isinstance(player__, player.User):
+                                        player__.add_noti_seed(5)
                                 webbrowser.open(notice['url'])
                                 break
                 # dormitory window : 페이지 변경 버튼 클릭 처리
@@ -432,6 +429,10 @@ while running:
                     if w.rect.collidepoint(event.pos):
                         for notice, notice_rect in zip(w.notices, w.notice_rects):
                             if notice_rect.collidepoint(event.pos):
+                                if notice['title'] not in w.read_notices:
+                                    w.read_notices.append(notice['title'])
+                                    if isinstance(player__, player.User):
+                                        player__.add_noti_seed(5)
                                 webbrowser.open(notice['url'])
                                 break
                 # csnotice window : 페이지 변경 버튼 클릭 처리
