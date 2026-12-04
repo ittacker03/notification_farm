@@ -6,9 +6,7 @@ Notification Farm, 줄여서 Noti Farm은 서울과학기술대학교의 학사 
 
 ## 데모 영상
 
-<video src="./2026-12-05%2002-26-03.mp4" controls width="720">
-  동영상 재생을 지원하지 않는 환경에서는 [데모 영상 파일](./2026-12-05%2002-26-03.mp4)을 열기
-</video>
+[![Notification Farm 데모 영상](https://img.youtube.com/vi/CJodcO0dOfI/0.jpg)](https://www.youtube.com/watch?v=CJodcO0dOfI)
 
 ## 주요 기능
 
