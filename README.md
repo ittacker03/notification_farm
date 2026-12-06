@@ -7,6 +7,48 @@ Notification Farm, 줄여서 Noti Farm은 서울과학기술대학교의 학사 
 ## 데모 영상
 
 [![Notification Farm 데모 영상](https://img.youtube.com/vi/CJodcO0dOfI/0.jpg)](https://www.youtube.com/watch?v=CJodcO0dOfI)
+클릭하여 시청
+
+## 데모 스크린샷
+초기 화면
+![초기 화면](./demo_screenshot/1_initial.png)
+
+상점 블럭 좌클릭하여 상점 창 열기
+![상점 블럭 좌클릭하여 상점 창 열기](./demo_screenshot/2_open_store.png)
+
+키보드 `I`를 눌러 유저 아이템 창 열기
+![키보드 I를 눌러 유저 아이템 창 열기](./demo_screenshot/3_open_useritem.png)
+
+상점 창에서 블럭을 좌클릭하여 공지 블럭 구매
+![상점 창에서 블럭을 좌클릭하여 블럭 구매](./demo_screenshot/4_buy_item.png)
+
+유저 아이템 창에서 블럭을 좌클릭하여 설치할 블럭 선택 (파란 외곽선으로 표시됨)
+![유저 아이템 창에서 블럭을 좌클릭하여 설치할 블럭 선택](./demo_screenshot/5_select_item.png)
+
+스페이스바를 눌러 선택한 블럭 설치 (설치한 블럭은 학사 공지 블럭)
+![스페이스바를 눌러 선택한 블럭 설치](./demo_screenshot/6_set_block.png)
+
+학사 공지 블럭을 좌클릭하여 학사 공지 창 열기
+![학사 공지 블럭을 좌클릭하여 학사 공지 창 열기](./demo_screenshot/7_open_notice.png)
+
+학사 공지 창의 공지 타이틀을 클릭하여 브라우저에서 공지 원문 열기 -> noti_seed 5개 획득
+![학사 공지 창의 공지 타이틀을 클릭하여 브라우저에서 공지 원문 열기](./demo_screenshot/8_click_notice.png)
+
+키보드 `P`를 눌러 잔디 블럭에 noti_seed 심기 (발 밑에 씨앗이 심어짐)
+![키보드 P를 눌러 잔디 블럭에 noti_seed 심기](./demo_screenshot/9_plant_seed.png)
+
+기다리면 noti_seed가 성장하여 coin이 됨
+![기다리면 noti_seed가 성장하여 coin이 됨](./demo_screenshot/10_waiting.png)
+
+코인을 클릭하여 획득
+![코인을 클릭하여 획득](./demo_screenshot/11_reaping.png)
+
+얻은 코인을 이용하여 유료 블럭을 상점에서 구매
+![얻은 코인을 이용하여 유료 블럭을 상점에서 구매](./demo_screenshot/12_buy_item2.png)
+
+구매한 블록으로 농장을 꾸미기
+![구매한 블록으로 농장을 꾸미기](./demo_screenshot/13_set_block2.png)
+
 
 ## 주요 기능
 

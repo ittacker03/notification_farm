@@ -1,0 +1,41 @@
+{
+    "items": [
+        {
+            "type": "Method_Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/dormitory_block.png"
+        },
+        {
+            "type": "Method_Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/csnotice_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/stone_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/wood_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/concrete_yellow_block.png"
+        }
+    ],
+    "items_nums": {
+        "pictures/dormitory_block.png": 1,
+        "pictures/csnotice_block.png": 1,
+        "pictures/stone_block.png": 2,
+        "pictures/wood_block.png": 2,
+        "pictures/concrete_yellow_block.png": 2
+    }
+}
