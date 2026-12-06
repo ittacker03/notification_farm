@@ -4,18 +4,6 @@
             "type": "Method_Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/noti_block.png"
-        },
-        {
-            "type": "Method_Block",
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/dormitory_block.png"
-        },
-        {
-            "type": "Method_Block",
-            "width": 48,
-            "height": 48,
             "image_path": "pictures/csnotice_block.png"
         },
         {
@@ -28,19 +16,7 @@
             "type": "Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/grass_block.png"
-        },
-        {
-            "type": "Block",
-            "width": 48,
-            "height": 48,
             "image_path": "pictures/stone_block.png"
-        },
-        {
-            "type": "Block",
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/wood_block.png"
         },
         {
             "type": "Block",
@@ -52,25 +28,55 @@
             "type": "Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/sand_block.png"
+            "image_path": "pictures/mystic_rune_block.png"
         },
         {
-            "type": "Block",
+            "type": "Method_Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/brick_block.png"
-        },
-        {
-            "type": "Block",
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/concrete_blue_block.png"
+            "image_path": "pictures/noti_block.png"
         },
         {
             "type": "Block",
             "width": 48,
             "height": 48,
             "image_path": "pictures/concrete_green_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/mystic_amethyst_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/grass_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/sand_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/wood_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/mystic_starlit_block.png"
+        },
+        {
+            "type": "Block",
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/brick_block.png"
         },
         {
             "type": "Block",
@@ -88,38 +94,32 @@
             "type": "Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/mystic_amethyst_block.png"
+            "image_path": "pictures/concrete_blue_block.png"
         },
         {
-            "type": "Block",
+            "type": "Method_Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/mystic_rune_block.png"
-        },
-        {
-            "type": "Block",
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/mystic_starlit_block.png"
+            "image_path": "pictures/dormitory_block.png"
         }
     ],
     "items_nums": {
-        "pictures/noti_block.png": 1,
-        "pictures/dormitory_block.png": 1,
         "pictures/csnotice_block.png": 1,
         "pictures/store_block.png": 1,
-        "pictures/grass_block.png": 1,
         "pictures/stone_block.png": 1,
-        "pictures/wood_block.png": 1,
         "pictures/wood_planks_block.png": 1,
-        "pictures/sand_block.png": 1,
-        "pictures/brick_block.png": 1,
-        "pictures/concrete_blue_block.png": 1,
+        "pictures/mystic_rune_block.png": 1,
+        "pictures/noti_block.png": 1,
         "pictures/concrete_green_block.png": 1,
+        "pictures/mystic_amethyst_block.png": 1,
+        "pictures/grass_block.png": 1,
+        "pictures/sand_block.png": 1,
+        "pictures/wood_block.png": 1,
+        "pictures/mystic_starlit_block.png": 1,
+        "pictures/brick_block.png": 1,
         "pictures/concrete_red_block.png": 1,
         "pictures/concrete_yellow_block.png": 1,
-        "pictures/mystic_amethyst_block.png": 1,
-        "pictures/mystic_rune_block.png": 1,
-        "pictures/mystic_starlit_block.png": 1
+        "pictures/concrete_blue_block.png": 2,
+        "pictures/dormitory_block.png": 1
     }
 }

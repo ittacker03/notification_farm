@@ -55,7 +55,7 @@ python3.13 -m venv .venv
 
 ![상점 창에서 블럭을 좌클릭하여 블럭 구매](./demo_screenshot/4_buy_item.png)
 
-**인벤토리에서 설치할 블록 선택 (파란 외곽선으로 표시)**
+**인벤토리에서 설치할 블록을 좌클릭하여 선택 (파란 외곽선으로 표시됨)**
 
 ![유저 아이템 창에서 블럭을 좌클릭하여 설치할 블럭 선택](./demo_screenshot/5_select_item.png)
 
@@ -130,6 +130,35 @@ python3.13 -m venv .venv
 | `M` | 열린 창을 화면 중앙으로 이동 |
 | 마우스 왼쪽 클릭 | 메소드 블록 (ex. 공지 블록) 실행 시키기, 창·아이템 선택 |
 | 마우스 왼쪽 클릭 후 드래그 | 창 이동 |
+
+## 블록 종류
+| 이미지 | 블록 이름 | 메소드 블록 기능 |
+| --- | --- | --- |
+| <img src="./pictures/grass_block.png" width="48" alt="잔디 블록"> | 잔디 블록 | 일반 블록 |
+| <img src="./pictures/stone_block.png" width="48" alt="돌 블록"> | 돌 블록 | 일반 블록 |
+| <img src="./pictures/wood_block.png" width="48" alt="나무 블록"> | 나무 블록 | 일반 블록 |
+| <img src="./pictures/wood_planks_block.png" width="48" alt="나무 판자 블록"> | 나무 판자 블록 | 일반 블록 |
+| <img src="./pictures/sand_block.png" width="48" alt="모래 블록"> | 모래 블록 | 일반 블록 |
+| <img src="./pictures/brick_block.png" width="48" alt="벽돌 블록"> | 벽돌 블록 | 일반 블록 |
+| <img src="./pictures/concrete_blue_block.png" width="48" alt="파란 콘크리트 블록"> | 파란 콘크리트 블록 | 일반 블록 |
+| <img src="./pictures/concrete_green_block.png" width="48" alt="초록 콘크리트 블록"> | 초록 콘크리트 블록 | 일반 블록 |
+| <img src="./pictures/concrete_red_block.png" width="48" alt="빨간 콘크리트 블록"> | 빨간 콘크리트 블록 | 일반 블록 |
+| <img src="./pictures/concrete_yellow_block.png" width="48" alt="노란 콘크리트 블록"> | 노란 콘크리트 블록 | 일반 블록 |
+| <img src="./pictures/mystic_amethyst_block.png" width="48" alt="신비한 자수정 블록"> | 신비한 자수정 블록 | 일반 블록 |
+| <img src="./pictures/mystic_rune_block.png" width="48" alt="신비한 룬 블록"> | 신비한 룬 블록 | 일반 블록 |
+| <img src="./pictures/mystic_starlit_block.png" width="48" alt="신비한 별빛 블록"> | 신비한 별빛 블록 | 일반 블록 |
+| <img src="./pictures/noti_block.png" width="48" alt="학사 공지 블록"> | 학사 공지 블록 | 클릭하면 서울과학기술대학교 학사 공지 창을 엽니다. |
+| <img src="./pictures/dormitory_block.png" width="48" alt="생활관 공지 블록"> | 생활관 공지 블록 | 클릭하면 서울과학기술대학교 생활관 공지 창을 엽니다. |
+| <img src="./pictures/csnotice_block.png" width="48" alt="컴퓨터공학과 공지 블록"> | 컴퓨터공학과 공지 블록 | 클릭하면 컴퓨터공학과 공지 창을 엽니다. |
+| <img src="./pictures/store_block.png" width="48" alt="상점 블록"> | 상점 블록 | 클릭하면 아이템 상점을 엽니다. |
+| <img src="./pictures/noti_seed_planted.png" width="48" alt="심은 씨앗 블록"> | 심은 씨앗 블록 | 3초 후 성장 중인 씨앗 블록으로 바뀝니다. |
+| <img src="./pictures/noti_seed_growing.png" width="48" alt="성장 중인 씨앗 블록"> | 성장 중인 씨앗 블록 | 3초 후 다 자란 씨앗 블록으로 바뀝니다. |
+| <img src="./pictures/noti_seed_grown.png" width="48" alt="다 자란 씨앗 블록"> | 다 자란 씨앗 블록 | 클릭하면 코인 5개를 얻고 잔디 블록으로 돌아갑니다. |
+
+## 블록 설치/제거 규칙
+**한 칸 앞 설치/제거**: 플레이어가 바라보는 방향으로 한 칸 앞의 위치에만 블록을 설치할 수 있습니다.
+
+**메소드 블록**: 지면 위에만 설치할 수 있습니다. (지면이 layer=0이라고 할 경우 layer=1 위치에만 설치 가능)
 
 ## 공지사항 출처
 
