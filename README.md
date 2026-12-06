@@ -134,7 +134,7 @@ python3.13 -m venv .venv
 ## 블록 종류
 | 이미지 | 블록 이름 | 종류 | 설명 |
 | --- | --- | --- | --- |
-| <img src="./pictures/grass_block.png" width="48" alt="잔디 블록"> | 잔디 블록 | 일반 블록 | - |
+| <img src="./pictures/grass_block.png" width="48" alt="잔디 블록"> | 잔디 블록 | 일반 블록 | noti_seed를 심을 수 있음 |
 | <img src="./pictures/stone_block.png" width="48" alt="돌 블록"> | 돌 블록 | 일반 블록 | - |
 | <img src="./pictures/wood_block.png" width="48" alt="나무 블록"> | 나무 블록 | 일반 블록 | - |
 | <img src="./pictures/wood_planks_block.png" width="48" alt="나무 판자 블록"> | 나무 판자 블록 | 일반 블록 | - |
@@ -160,7 +160,7 @@ python3.13 -m venv .venv
 
 **블록 쌓기**: 블록을 위로 쌓을 수 있습니다. 단 메소드 블럭 (공지 블록, 상점 블록, 씨앗 블록 등)은 오직 지면 위에만 설치할 수 있습니다. (지면을 layer=0이라고 할 때 오직 layer=1에만 설치 가능)
 
-![블록 쌓기](./demo_screenshot/block_rule1.png)
+![블록 쌓기](./demo_screenshot/block_rule1.gif)
 
 
 ## 공지사항 출처
