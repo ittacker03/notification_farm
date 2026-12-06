@@ -2,58 +2,6 @@
     "blocks": [
         {
             "type": "Block",
-            "x": 672,
-            "y": 336,
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/concrete_blue_block.png",
-            "order": 8,
-            "layer": 0,
-            "breakable": true,
-            "image_x": 672,
-            "image_y": 336
-        },
-        {
-            "type": "Block",
-            "x": 672,
-            "y": 384,
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/concrete_blue_block.png",
-            "order": 7,
-            "layer": 0,
-            "breakable": true,
-            "image_x": 672,
-            "image_y": 384
-        },
-        {
-            "type": "Block",
-            "x": 624,
-            "y": 384,
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/wood_block.png",
-            "order": 7,
-            "layer": 0,
-            "breakable": true,
-            "image_x": 624,
-            "image_y": 384
-        },
-        {
-            "type": "Block",
-            "x": 672,
-            "y": 432,
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/concrete_blue_block.png",
-            "order": 6,
-            "layer": 0,
-            "breakable": true,
-            "image_x": 672,
-            "image_y": 432
-        },
-        {
-            "type": "Block",
             "x": 480,
             "y": 480,
             "width": 48,
@@ -262,7 +210,7 @@
         },
         {
             "type": "Block",
-            "x": 576,
+            "x": 672,
             "y": 624,
             "width": 48,
             "height": 48,
@@ -270,7 +218,7 @@
             "order": 2,
             "layer": 0,
             "breakable": false,
-            "image_x": 576,
+            "image_x": 672,
             "image_y": 624
         },
         {
@@ -288,7 +236,7 @@
         },
         {
             "type": "Block",
-            "x": 672,
+            "x": 576,
             "y": 624,
             "width": 48,
             "height": 48,
@@ -296,7 +244,7 @@
             "order": 2,
             "layer": 0,
             "breakable": false,
-            "image_x": 672,
+            "image_x": 576,
             "image_y": 624
         },
         {
@@ -363,19 +311,6 @@
             "breakable": false,
             "image_x": 672,
             "image_y": 672
-        },
-        {
-            "type": "Block",
-            "x": 672,
-            "y": 336,
-            "width": 48,
-            "height": 48,
-            "image_path": "pictures/brick_block.png",
-            "order": 8,
-            "layer": 1,
-            "breakable": true,
-            "image_x": 672,
-            "image_y": 320
         }
     ],
     "method_blocks": [
@@ -408,6 +343,36 @@
             "breakable": false,
             "image_x": 576,
             "image_y": 560
+        },
+        {
+            "type": "Method_Block",
+            "x": 480,
+            "y": 576,
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/csnotice_block.png",
+            "order": 3,
+            "layer": 1,
+            "auto": false,
+            "delay": 3000,
+            "breakable": true,
+            "image_x": 480,
+            "image_y": 560
+        },
+        {
+            "type": "Method_Block",
+            "x": 480,
+            "y": 624,
+            "width": 48,
+            "height": 48,
+            "image_path": "pictures/dormitory_block.png",
+            "order": 2,
+            "layer": 1,
+            "auto": false,
+            "delay": 3000,
+            "breakable": true,
+            "image_x": 480,
+            "image_y": 608
         }
     ]
 }
