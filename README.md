@@ -2,13 +2,15 @@
 
 Notification Farm, 줄여서 Noti Farm은 서울과학기술대학교의 학사 공지, 생활관 공지, 컴퓨터공학과의 학부 공지를 읽음으로써 씨앗(noti_seed)를 얻고 그 씨앗을 잔디에 심어서 돈(Coin)을 벌어서 상점에서 블럭을 구입, 그 블럭으로 자신이 원하는 대로 농장을 꾸며가는 게임입니다.
 
+## 게임 목적
+
 이 게임을 목적 이유는 대학교의 공지사항에 대한 접근성을 높이기 위함입니다. 대부분의 대학생들이 공지사항을 읽어야 하는 필요성은 느끼고 있으나, 그 생각이 행동으로 잘 이어지지 않는다고 생각했고 게임이 그 점을 개선할 수 있다고 생각했습니다.
 
 ## 요구 사항
 
 - Python 3.13
-- 인터넷 연결 (공지사항을 가져올 때 필요)
 - Python 패키지: `pygame`, `requests`, `beautifulsoup4`
+- 인터넷 연결 (공지사항을 가져올 때 필요)
 
 ## 설치 및 실행
 
@@ -34,7 +36,8 @@ python3 -m venv .venv
 
 ## 데모 영상
 
-유튜브 영상 : https://www.youtube.com/watch?v=CJodcO0dOfI
+유튜브 영상 : https://youtu.be/k7bpcEhdMKQ
+(영상의 fps이 매우 낮게 녹화되어 실제 게임 플레이보다 느리게 보입니다. 실제 게임은 60fps로 부드럽게 동작합니다.)
 
 ## 게임 플레이 흐름
 
@@ -111,10 +114,7 @@ python3 -m venv .venv
 | `I` | 사용자 인벤토리 열기 |
 | `M` | 열린 창을 화면 중앙으로 이동 |
 | 마우스 왼쪽 클릭 | 메소드 블록 (ex. 공지 블록) 실행 시키기, 창·아이템 선택 |
-
-인벤토리나 상점 창에서는 좌우 화살표 버튼으로 페이지를 변경합니다. 창 내부에서 마우스 왼쪽 버튼을 누른 채 드래그하면 창을 이동할 수 있습니다.
-
-
+| 마우스 왼쪽 클리 후 드래그 | 창 이동 |
 
 ## 공지사항 출처
 
@@ -138,7 +138,27 @@ notification_farm/
 └── font/                    # 게임에서 사용하는 글꼴
 ```
 
-## 클래스 관계
+## 클래스별 역할
+
+- `Block`: 게임 맵에 배치되는 블록의 위치, 이미지, 레이어와 파괴 가능 여부를 관리합니다.
+- `Method_Block`: 실행할 동작을 호출하거나 설정된 시간 뒤 자동 실행합니다.
+- `BlockManager`: 블록 목록을 관리하고, 블록 정렬·그리기·갱신을 담당합니다.
+- `Player`: 게임 캐릭터의 위치, 방향과 이미지를 관리하고 화면에 그립니다.
+- `User`: 플레이어의 `noti_seed`와 `coin` 수량을 관리합니다.
+- `Window`: 제목과 닫기 버튼이 있는 기본 창을 그립니다.
+- `Item_Window`: 창 안에 아이템을 배치하고 페이지 단위로 표시합니다.
+- `User_Item_Window`: 창에서 사용자 인벤토리의 아이템 수량과 선택 상태를 관리합니다.
+- `Store_Item_Window`: 창에서 상점 아이템과 가격을 표시합니다.
+- `STnotice_Window`: 서울과학기술대학교 학사 공지를 표시합니다.
+- `Dormitory_Window`: 서울과학기술대학교 생활관 공지를 표시합니다.
+- `CSnotice_Window`: 컴퓨터공학과 공지를 표시합니다.
+- `WindowManager`: 열린 창 목록을 관리하고, 창을 그리거나 이동·정렬합니다.
+- `Web_Crawler`: 공지 페이지의 HTML을 가져와 파싱하는 크롤러의 기본 클래스입니다.
+- `STnotice_Crawler`: 학사 공지를 가져와 목록으로 정리합니다.
+- `Dormitory_Crawler`: 생활관 공지를 가져와 목록으로 정리합니다.
+- `CSnotice_Crawler`: 컴퓨터공학과 공지를 가져와 목록으로 정리합니다.
+
+## 클래스 상속 관계
 
 ```mermaid
 classDiagram
@@ -157,21 +177,11 @@ classDiagram
     Web_Crawler <|-- STnotice_Crawler
     Web_Crawler <|-- Dormitory_Crawler
     Web_Crawler <|-- CSnotice_Crawler
-
-    BlockManager "1" o-- "0..*" Block : 관리
-    WindowManager "1" o-- "0..*" Window : 관리
-    Item_Window "1" o-- "0..*" Block : 아이템 보유
-
-    STnotice_Window --> STnotice_Crawler : 공지 수집
-    Dormitory_Window --> Dormitory_Crawler : 공지 수집
-    CSnotice_Window --> CSnotice_Crawler : 공지 수집
 ```
-
-`Method_Block`은 실행 가능한 동작을 가진 `Block`이며, `WindowManager`는 열린 창들을 관리합니다. 인벤토리·상점 창은 아이템 블록을 보유하고, 각 공지 창은 대응하는 크롤러를 사용해 공지 목록을 가져옵니다.
 
 ## 저장 및 로드 데이터
 
-게임 상태는 종료할 때 다음 파일에 저장됩니다.
+게임 상태는 종료할 때 다음 파일에 저장되고, 종료 후 다시 실행하면 해당 파일을 불러와 이어서 플레이합니다.
 
 - `data/player_data.json`: 플레이어 위치, 방향, noti_seed과 coin 수량
 - `data/block_data.json`: 맵에 설치된 일반 블록과 메소드 블록

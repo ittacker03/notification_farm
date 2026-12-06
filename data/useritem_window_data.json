@@ -13,29 +13,29 @@
             "image_path": "pictures/csnotice_block.png"
         },
         {
-            "type": "Block",
+            "type": "Method_Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/stone_block.png"
+            "image_path": "pictures/store_block.png"
         },
         {
             "type": "Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/wood_block.png"
+            "image_path": "pictures/wood_planks_block.png"
         },
         {
             "type": "Block",
             "width": 48,
             "height": 48,
-            "image_path": "pictures/concrete_yellow_block.png"
+            "image_path": "pictures/sand_block.png"
         }
     ],
     "items_nums": {
         "pictures/dormitory_block.png": 1,
         "pictures/csnotice_block.png": 1,
-        "pictures/stone_block.png": 2,
-        "pictures/wood_block.png": 2,
-        "pictures/concrete_yellow_block.png": 2
+        "pictures/store_block.png": 1,
+        "pictures/wood_planks_block.png": 1,
+        "pictures/sand_block.png": 1
     }
 }
