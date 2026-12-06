@@ -4,7 +4,7 @@ Notification Farm, 줄여서 Noti Farm은 서울과학기술대학교의 학사 
 
 ## 게임 목적
 
-이 게임을 목적 이유는 대학교의 공지사항에 대한 접근성을 높이기 위함입니다. 대부분의 대학생들이 공지사항을 읽어야 하는 필요성은 느끼고 있으나, 그 생각이 행동으로 잘 이어지지 않는다고 생각했고 게임이 그 점을 개선할 수 있다고 생각했습니다.
+이 게임의 목적은 대학교의 공지사항에 대한 접근성을 높이기 위함입니다. 대부분의 대학생들이 공지사항을 읽어야 하는 필요성은 느끼고 있으나, 그 생각이 행동으로 잘 이어지지 않는다고 생각했고 게임이 그 점을 개선할 수 있다고 생각했습니다.
 
 ## 요구 사항
 
@@ -19,7 +19,7 @@ Notification Farm, 줄여서 Noti Farm은 서울과학기술대학교의 학사 
 ### Windows (PowerShell)
 
 ```powershell
-py -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install pygame requests beautifulsoup4
 .\.venv\Scripts\python.exe main.py
 ```
@@ -27,12 +27,10 @@ py -m venv .venv
 ### macOS / Linux
 
 ```bash
-python3 -m venv .venv
+python3.13 -m venv .venv
 .venv/bin/python -m pip install pygame requests beautifulsoup4
 .venv/bin/python main.py
 ```
-
-게임 창을 닫으면 저장된 게임 상태가 `data/`의 JSON 파일에 기록됩니다. 다음 실행 때 이 파일들을 불러와 이어서 플레이합니다.
 
 ## 데모 영상
 
@@ -97,17 +95,17 @@ python3 -m venv .venv
 ## 주요 기능
 
 - **블록 건축**: 블록을 선택해 맵에 설치하고, 제거 가능한 블록을 회수해 인벤토리에 넣습니다. 게임 시작 시 생성되는 5x5 초기 블록은 파괴할 수 없습니다.
-![블록 건축](./demo_screenshot/main_func1.png)
+  ![블록 건축](./demo_screenshot/main_func1.gif)
 - **씨앗 심기와 재배**: 잔디 블록에 씨앗(noti_seed)을 심으면 성장 단계가 자동으로 진행됩니다. 다 자란 씨앗 블록을 클릭하면 코인을 얻고 잔디로 돌아갑니다.
-![씨앗 심기와 재배](./demo_screenshot/main_func2.png)
+  ![씨앗 심기와 재배](./demo_screenshot/main_func2.gif)
 - **아이템 상점**: 코인을 사용해 장식·건축 블록과 공지 창을 여는 메소드 블록을 구매합니다.
-![아이템 상점](./demo_screenshot/main_func3.png)
+  ![아이템 상점](./demo_screenshot/main_func3.gif)
 - **공지사항 확인**: 학사 공지, 생활관 공지, 컴퓨터공학과 학부 공지를 목록으로 보고, 항목을 클릭해 원문 페이지를 엽니다. 한 번 읽은 공지는 다시 읽어도 씨앗을 얻을 수 없습니다.
-![공지사항 확인](./demo_screenshot/main_func4.png)
+  ![공지사항 확인](./demo_screenshot/main_func4.gif)
 - **게임 상태 저장**: 플레이어, 맵 블록, 인벤토리와 공지 읽음 상태를 `data/`의 JSON 파일에 저장합니다.
-![게임 상태 저장](./demo_screenshot/main_func5.png)
-- **창 조작**: 유저 아이템 창와 상점 창, 공지 창을 클릭하고 드래그하여 이동시키고 화살표 버튼을 눌러 페이지를 넘길 수 있습니다.
-![창 조작](./demo_screenshot/main_func6.png)
+  ![게임 상태 저장](./demo_screenshot/main_func5.gif)
+- **창 조작**: 유저 아이템 창과 상점 창, 공지 창을 클릭하고 드래그하여 이동시키고 화살표 버튼을 눌러 페이지를 넘길 수 있습니다.
+  ![창 조작](./demo_screenshot/main_func6.gif)
 
 ## 조작 방법
 
@@ -120,7 +118,7 @@ python3 -m venv .venv
 | `I` | 사용자 인벤토리 열기 |
 | `M` | 열린 창을 화면 중앙으로 이동 |
 | 마우스 왼쪽 클릭 | 메소드 블록 (ex. 공지 블록) 실행 시키기, 창·아이템 선택 |
-| 마우스 왼쪽 클리 후 드래그 | 창 이동 |
+| 마우스 왼쪽 클릭 후 드래그 | 창 이동 |
 
 ## 공지사항 출처
 
@@ -196,14 +194,14 @@ classDiagram
 - `data/dormitory_window_data.json`: 생활관 공지 창의 페이지 및 읽음 상태
 - `data/csnotice_window_data.json`: 컴퓨터공학과 공지 창의 페이지 및 읽음 상태
 
-게임 진행 상황을 초기화하려면 게임을 종료한 뒤 해당 JSON 파일을 백업하고 초기화해야 합니다. 파일을 직접 수정할 경우 JSON 형식을 유지하세요.
+게임 진행 상황을 초기화하려면 게임을 종료한 뒤 모든 JSON 파일의 내용들을 삭제하면 됩니다.
 
 ## 라이선스 및 저작권
 
 이 저장소의 **프로젝트 소스 코드**는 [MIT License](./LICENSE)에 따라 배포됩니다. 저장소에 포함된 이미지, 글꼴 및 기타 제3자 자료는 MIT License에 자동으로 포함되지 않으며, 각 저작권자와 원래 라이선스의 조건을 따라야 합니다.
 
-`pictures/sky.jpg`의 출처 정보는 [pictures/COPYRIGHT.md](./pictures/COPYRIGHT.md)에 기록되어 있습니다. 제3자 에셋을 사용하거나 재배포하기 전에 해당 에셋의 이용 조건을 확인하세요.
+`pictures/sky.jpg`의 출처 정보는 [pictures/COPYRIGHT.md](./pictures/COPYRIGHT.md)에 기록되어 있습니다.
 
 폰트는 네이버의 나눔글꼴을 사용하며, [font/COPYRIGHT.md](./font/COPYRIGHT.md)에 기록된 라이선스 조건을 따라야 합니다.
 
-플레이어 및 블록 이미지는 클로드 (Claude) AI를 사용해 생성한 이미지입니다. Claude는 OpenAI의 ChatGPT와 유사한 AI 모델로, 텍스트 프롬프트를 기반으로 이미지를 생성할 수 있습니다. Claude를 사용하여 생성된 이미지는 상업적 용도로도 자유롭게 사용할 수 있습니다.
+플레이어 및 블록 이미지는 Claude를 활용해 생성했습니다.
